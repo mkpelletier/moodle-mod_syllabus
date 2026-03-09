@@ -1,0 +1,211 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Template picker for the syllabus section editor.
+ *
+ * @module      mod_syllabus/template_picker
+ * @copyright   2026 South African Theological Seminary <mathieu@sats.ac.za>
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import Ajax from 'core/ajax';
+import Notification from 'core/notification';
+import {get_string as getString} from 'core/str';
+import Templates from 'core/templates';
+
+/** @var {Object} Store templates data after fetching. */
+let templatesCache = null;
+
+/**
+ * Fetch available templates from the server.
+ *
+ * @param {string|null} sectiontype Optional section type filter.
+ * @returns {Promise<Array>}
+ */
+const fetchTemplates = async(sectiontype) => {
+    if (templatesCache && templatesCache.sectiontype === sectiontype) {
+        return templatesCache.templates;
+    }
+
+    const result = await Ajax.call([{
+        methodname: 'mod_syllabus_get_templates',
+        args: {sectiontype: sectiontype || ''},
+    }])[0];
+
+    templatesCache = {sectiontype, templates: result.templates};
+    return result.templates;
+};
+
+/**
+ * Set content in the Moodle editor (Atto or TinyMCE).
+ *
+ * @param {string} editorId The editor element ID.
+ * @param {string} content The HTML content to set.
+ */
+const setEditorContent = (editorId, content) => {
+    // Try TinyMCE first.
+    if (typeof window.tinymce !== 'undefined') {
+        const editor = window.tinymce.get(editorId);
+        if (editor) {
+            editor.setContent(content);
+            editor.fire('change');
+            return;
+        }
+    }
+
+    // Try Atto - the content is in an editable div.
+    const attoEditor = document.querySelector(`[data-fieldtype="editor"] [contenteditable="true"]`);
+    if (attoEditor) {
+        attoEditor.innerHTML = content;
+        // Trigger input event for Atto to detect the change.
+        attoEditor.dispatchEvent(new Event('input', {bubbles: true}));
+
+        // Also update the hidden textarea.
+        const textarea = document.getElementById(editorId);
+        if (textarea) {
+            textarea.value = content;
+        }
+        return;
+    }
+
+    // Fallback: directly set the textarea.
+    const textarea = document.getElementById(editorId);
+    if (textarea) {
+        textarea.value = content;
+    }
+};
+
+/**
+ * Initialise the template picker.
+ *
+ * @param {number} cmid The course module ID.
+ * @param {number} sectionid The section ID being edited.
+ * @param {string} sectiontype The section type.
+ * @param {string} editorId The editor element ID.
+ */
+export const init = async(cmid, sectionid, sectiontype, editorId) => {
+    const browseBtn = document.getElementById('template-browse-btn');
+    if (!browseBtn) {
+        return;
+    }
+
+    const pickerContainer = document.getElementById('template-picker-container');
+    if (!pickerContainer) {
+        return;
+    }
+
+    browseBtn.addEventListener('click', async() => {
+        try {
+            const templates = await fetchTemplates(sectiontype);
+
+            const templateContext = {
+                templates: templates,
+                hastemplates: templates.length > 0,
+                sectionid: sectionid,
+            };
+
+            const html = await Templates.renderForPromise('mod_syllabus/template_picker', templateContext);
+            Templates.replaceNodeContents(pickerContainer, html.html, html.js);
+
+            // Attach event handlers for the rendered picker.
+            attachPickerEvents(pickerContainer, editorId);
+        } catch (err) {
+            Notification.exception(err);
+        }
+    });
+};
+
+/**
+ * Attach event handlers to the template picker.
+ *
+ * @param {HTMLElement} container The picker container.
+ * @param {string} editorId The editor element ID.
+ */
+const attachPickerEvents = (container, editorId) => {
+    // Close button.
+    container.querySelector('.mod-syllabus-template-picker-close')?.addEventListener('click', () => {
+        container.innerHTML = '';
+    });
+
+    // Preview buttons.
+    container.querySelectorAll('.mod-syllabus-template-preview-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const key = btn.dataset.templatekey;
+            const preview = document.getElementById(`template-preview-${key}`);
+            if (preview) {
+                preview.classList.toggle('d-none');
+            }
+        });
+    });
+
+    // Apply buttons.
+    container.querySelectorAll('.mod-syllabus-template-apply-btn').forEach((btn) => {
+        btn.addEventListener('click', async(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const key = btn.dataset.templatekey;
+
+            // Check if editor has content and confirm replacement.
+            const confirmMsg = await getString('applytemplate_confirm', 'syllabus');
+            const hasContent = checkEditorHasContent(editorId);
+
+            if (hasContent && !window.confirm(confirmMsg)) {
+                return;
+            }
+
+            // Find the template content.
+            const templates = templatesCache?.templates || [];
+            const template = templates.find(t => t.key === key);
+            if (template) {
+                setEditorContent(editorId, template.content);
+                container.innerHTML = '';
+            }
+        });
+    });
+};
+
+/**
+ * Check if the editor currently has content.
+ *
+ * @param {string} editorId The editor element ID.
+ * @returns {boolean}
+ */
+const checkEditorHasContent = (editorId) => {
+    // Try TinyMCE.
+    if (typeof window.tinymce !== 'undefined') {
+        const editor = window.tinymce.get(editorId);
+        if (editor) {
+            const content = editor.getContent({format: 'text'}).trim();
+            return content.length > 0;
+        }
+    }
+
+    // Try Atto.
+    const attoEditor = document.querySelector(`[data-fieldtype="editor"] [contenteditable="true"]`);
+    if (attoEditor) {
+        return attoEditor.textContent.trim().length > 0;
+    }
+
+    // Fallback to textarea.
+    const textarea = document.getElementById(editorId);
+    if (textarea) {
+        return textarea.value.trim().length > 0;
+    }
+
+    return false;
+};

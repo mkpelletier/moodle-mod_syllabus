@@ -1,0 +1,58 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_syllabus/view_teachingteam
+
+    Teaching team member cards.
+
+    Context variables required for this template:
+    * hasteachingteam - Boolean whether there are team members.
+    * teachingteam - Array of team member objects.
+}}
+
+{{#hasteachingteam}}
+<div class="mod-syllabus-teaching-team row g-3">
+    {{#teachingteam}}
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card mod-syllabus-team-card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <img src="{{pictureurl}}"
+                             alt="{{fullname}}"
+                             class="rounded-circle mod-syllabus-team-avatar">
+                    </div>
+                    <h5 class="card-title mb-1">{{fullname}}</h5>
+                    <p class="text-muted small mb-3">{{rolename}}</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{{messageurl}}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa fa-envelope"></i>
+                            {{#str}}contactteacher, syllabus{{/str}}
+                        </a>
+                        <a href="{{profileurl}}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa fa-user"></i>
+                            {{#str}}viewprofile, syllabus{{/str}}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {{/teachingteam}}
+</div>
+{{/hasteachingteam}}
+{{^hasteachingteam}}
+<div class="alert alert-info">{{#str}}noteachingteam, syllabus{{/str}}</div>
+{{/hasteachingteam}}

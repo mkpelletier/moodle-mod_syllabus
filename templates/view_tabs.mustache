@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_syllabus/view_tabs
+
+    Tab/pill navigation for syllabus sections.
+
+    Context variables required for this template:
+    * syllabusid - The syllabus instance ID.
+    * tabstyle - The tab style (tabs, pills).
+    * istabs - Boolean for tabs style.
+    * ispills - Boolean for pills style.
+    * sections - Array of section objects.
+}}
+
+{{! Tab navigation }}
+<ul class="nav {{#istabs}}nav-tabs{{/istabs}}{{#ispills}}nav-pills{{/ispills}} mod-syllabus-nav mb-3"
+    id="syllabus-tabs-{{syllabusid}}" role="tablist">
+    {{#sections}}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{#active}}active{{/active}} {{^visible}}mod-syllabus-hidden-section{{/visible}}"
+                    id="tab-{{id}}"
+                    data-bs-toggle="tab"
+                    data-bs-target="#section-{{id}}"
+                    type="button"
+                    role="tab"
+                    aria-controls="section-{{id}}"
+                    aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}">
+                {{title}}
+                {{^visible}}
+                    <span class="badge bg-secondary ms-1">{{#str}}hidden, syllabus{{/str}}</span>
+                {{/visible}}
+                {{#isassessments}}
+                    <span class="mod-syllabus-completion-badge ms-1" data-section-type="assessments"></span>
+                {{/isassessments}}
+                {{#hascoibadges}}
+                    {{#coibadges}}
+                        <span class="mod-syllabus-coi-badge mod-syllabus-coi-badge-{{presence}}" title="{{presencename}}">{{presenceshort}}</span>
+                    {{/coibadges}}
+                {{/hascoibadges}}
+            </button>
+        </li>
+    {{/sections}}
+</ul>
+
+{{! Tab content }}
+<div class="tab-content mod-syllabus-content" id="syllabus-content-{{syllabusid}}">
+    {{#sections}}
+        <div class="tab-pane fade {{#active}}show active{{/active}} {{^visible}}mod-syllabus-hidden-section{{/visible}}"
+             id="section-{{id}}"
+             role="tabpanel"
+             aria-labelledby="tab-{{id}}"
+             data-sectionid="{{id}}"
+             data-sectiontype="{{sectiontype}}">
+            <div class="mod-syllabus-section-content">
+                {{#isteachingteam}}
+                    {{> mod_syllabus/view_teachingteam}}
+                {{/isteachingteam}}
+                {{^isteachingteam}}
+                    {{{content}}}
+                {{/isteachingteam}}
+            </div>
+            {{#isoutcomes}}
+                {{> mod_syllabus/bloom_picker}}
+            {{/isoutcomes}}
+        </div>
+    {{/sections}}
+</div>

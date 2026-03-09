@@ -1,0 +1,58 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_syllabus/mobile_view
+
+    Mobile app view template for the syllabus module.
+}}
+
+<div>
+    <core-course-module-description [description]="'{{syllabus.intro}}'" [component]="'mod_syllabus'" [componentId]="{{cmid}}">
+    </core-course-module-description>
+
+    {{#sections}}
+        <ion-card>
+            <ion-card-header>
+                <ion-card-title>{{title}}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <core-format-text [text]="'{{content}}'" [component]="'mod_syllabus'" [componentId]="{{cmid}}">
+                </core-format-text>
+            </ion-card-content>
+        </ion-card>
+    {{/sections}}
+
+    {{#completionacknowledge}}
+        {{#acknowledged}}
+            <ion-card color="success">
+                <ion-card-content>
+                    <ion-icon name="checkmark-circle"></ion-icon>
+                    {{ #str }} syllabusacknowledged, syllabus {{ /str }}
+                </ion-card-content>
+            </ion-card>
+        {{/acknowledged}}
+        {{^acknowledged}}
+            <ion-card>
+                <ion-card-content>
+                    <ion-button expand="block" (click)="callWS('mod_syllabus_acknowledge', {syllabusid: {{syllabus.id}}, cmid: {{cmid}}})">
+                        {{ #str }} acknowledgesyllabus, syllabus {{ /str }}
+                    </ion-button>
+                </ion-card-content>
+            </ion-card>
+        {{/acknowledged}}
+    {{/completionacknowledge}}
+</div>

@@ -1,0 +1,161 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_syllabus/revision_history
+
+    Revision history display for accreditation auditing.
+
+    Context variables required for this template:
+    * cmid - The course module ID.
+    * revisions - Array of revision objects.
+    * hasrevisions - Whether there are revisions.
+    * sectionoptions - Array of section filter options.
+    * viewurl - URL back to the syllabus view.
+    * baseurl - Base URL for filtering.
+}}
+
+<div class="mod-syllabus-revision-history" data-cmid="{{cmid}}">
+    {{! Toolbar }}
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            {{#hassectionoptions}}
+                <form method="get" action="{{baseurl}}" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="cmid" value="{{cmid}}">
+                    <label for="revision-section-filter" class="mb-0">{{#str}}revision_filter_section, syllabus{{/str}}</label>
+                    <select name="sectionid" id="revision-section-filter" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="0">{{#str}}revision_filter_allsections, syllabus{{/str}}</option>
+                        {{#sectionoptions}}
+                            <option value="{{id}}" {{#selected}}selected{{/selected}}>{{title}}</option>
+                        {{/sectionoptions}}
+                    </select>
+                </form>
+            {{/hassectionoptions}}
+        </div>
+        <a href="{{viewurl}}" class="btn btn-secondary btn-sm">
+            {{#str}}back{{/str}}
+        </a>
+    </div>
+
+    {{#hasrevisions}}
+        <div class="table-responsive">
+            <table class="table table-striped mod-syllabus-revision-table">
+                <thead>
+                    <tr>
+                        <th>{{#str}}date{{/str}}</th>
+                        <th>{{#str}}user{{/str}}</th>
+                        <th>{{#str}}sectiontitle, syllabus{{/str}}</th>
+                        <th>{{#str}}action{{/str}}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#revisions}}
+                        <tr class="mod-syllabus-revision-row">
+                            <td class="text-nowrap">{{timecreated}}</td>
+                            <td>{{userfullname}}</td>
+                            <td>{{sectiontitle}}</td>
+                            <td>
+                                <span class="badge bg-{{badgeclass}}">
+                                    {{actionlabel}}
+                                </span>
+                                {{#fieldlabel}}
+                                    <small class="text-muted ms-1">{{fieldlabel}}</small>
+                                {{/fieldlabel}}
+                            </td>
+                            <td>
+                                {{#iscontentchange}}
+                                    <button class="btn btn-outline-secondary btn-sm mod-syllabus-revision-toggle"
+                                            data-revisionid="{{id}}"
+                                            aria-expanded="false"
+                                            aria-controls="revision-detail-{{id}}">
+                                        {{#pix}}t/collapsed, core{{/pix}}
+                                    </button>
+                                {{/iscontentchange}}
+                                {{^iscontentchange}}
+                                    {{#hasoldvalue}}
+                                        <small class="text-muted">
+                                            <del>{{oldvalue}}</del>
+                                            {{#hasnewvalue}}&rarr; {{newvalue}}{{/hasnewvalue}}
+                                        </small>
+                                    {{/hasoldvalue}}
+                                    {{^hasoldvalue}}
+                                        {{#hasnewvalue}}
+                                            <small class="text-muted">{{newvalue}}</small>
+                                        {{/hasnewvalue}}
+                                    {{/hasoldvalue}}
+                                {{/iscontentchange}}
+                            </td>
+                        </tr>
+                        {{#iscontentchange}}
+                            <tr class="mod-syllabus-revision-detail d-none" id="revision-detail-{{id}}">
+                                <td colspan="5">
+                                    <div class="row">
+                                        {{#hasoldvalue}}
+                                            <div class="col-md-6">
+                                                <h6 class="text-danger">{{#str}}revision_oldvalue, syllabus{{/str}}</h6>
+                                                <div class="mod-syllabus-revision-content border rounded p-2 bg-light">
+                                                    {{{oldvalue}}}
+                                                </div>
+                                            </div>
+                                        {{/hasoldvalue}}
+                                        {{#hasnewvalue}}
+                                            <div class="col-md-6">
+                                                <h6 class="text-success">{{#str}}revision_newvalue, syllabus{{/str}}</h6>
+                                                <div class="mod-syllabus-revision-content border rounded p-2 bg-light">
+                                                    {{{newvalue}}}
+                                                </div>
+                                            </div>
+                                        {{/hasnewvalue}}
+                                    </div>
+                                </td>
+                            </tr>
+                        {{/iscontentchange}}
+                    {{/revisions}}
+                </tbody>
+            </table>
+        </div>
+
+        {{! Pagination }}
+        {{#haspagination}}
+            <nav aria-label="{{#str}}revisionhistory, syllabus{{/str}}">
+                <ul class="pagination justify-content-center">
+                    {{#pages}}
+                        <li class="page-item {{#iscurrent}}active{{/iscurrent}}">
+                            <a class="page-link" href="{{url}}">{{pagenumber}}</a>
+                        </li>
+                    {{/pages}}
+                </ul>
+            </nav>
+        {{/haspagination}}
+
+        <p class="text-muted small text-center">
+            {{totalcount}} {{#str}}revisionentries, syllabus{{/str}}
+        </p>
+    {{/hasrevisions}}
+
+    {{^hasrevisions}}
+        <div class="alert alert-info">
+            {{#str}}revision_nohistory, syllabus{{/str}}
+        </div>
+    {{/hasrevisions}}
+</div>
+
+{{#js}}
+require(['mod_syllabus/revision_history'], function(RevisionHistory) {
+    RevisionHistory.init({{cmid}});
+});
+{{/js}}

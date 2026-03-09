@@ -1,0 +1,163 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_syllabus/view
+
+    Main view template for the syllabus module.
+
+    Context variables required for this template:
+    * syllabusid - The syllabus instance ID.
+    * cmid - The course module ID.
+    * name - The syllabus name.
+    * displaystyle - The display style (standard, modal, inline, accordion, cards).
+    * tabstyle - The tab style (tabs, pills).
+    * completionacknowledge - Whether acknowledgement is required.
+    * acknowledged - Whether the current user has acknowledged.
+    * canedit - Whether the user can edit.
+    * sections - Array of section objects.
+    * hassections - Whether there are any sections.
+    * lastmodified - Formatted last modified date.
+    * sesskey - Session key for AJAX.
+
+    Example context (json):
+    {
+        "syllabusid": 1,
+        "cmid": 42,
+        "name": "Course Syllabus",
+        "displaystyle": "standard",
+        "tabstyle": "tabs",
+        "completionacknowledge": true,
+        "acknowledged": false,
+        "canedit": false,
+        "sections": [
+            {"id": 1, "title": "Introduction", "content": "<p>Welcome...</p>", "sectiontype": "introduction", "visible": true, "active": true}
+        ],
+        "hassections": true,
+        "lastmodified": "8 March 2026",
+        "isstandardstyle": true,
+        "istabs": true,
+        "sesskey": "abc123"
+    }
+}}
+
+<div id="mod-syllabus-{{syllabusid}}"
+     class="mod-syllabus mod-syllabus-{{displaystyle}}"
+     data-syllabusid="{{syllabusid}}"
+     data-cmid="{{cmid}}"
+     data-displaystyle="{{displaystyle}}"
+     data-sesskey="{{sesskey}}">
+
+    {{! Toolbar: search + dark mode + PDF export + edit toggle }}
+    <div class="mod-syllabus-toolbar d-flex justify-content-between align-items-center mb-3">
+        <div class="mod-syllabus-search flex-grow-1 me-2">
+            <input type="text"
+                   class="form-control"
+                   id="syllabus-search-{{syllabusid}}"
+                   placeholder="{{#str}}searchsyllabus, syllabus{{/str}}"
+                   aria-label="{{#str}}searchsyllabus, syllabus{{/str}}">
+        </div>
+        <div class="mod-syllabus-actions d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm mod-syllabus-darkmode-toggle"
+                    id="syllabus-darkmode-{{syllabusid}}"
+                    title="{{#str}}toggledarkmode, syllabus{{/str}}"
+                    aria-label="{{#str}}toggledarkmode, syllabus{{/str}}">
+                <i class="fa fa-moon-o"></i>
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" id="syllabus-pdf-{{syllabusid}}" title="{{#str}}exportpdf, syllabus{{/str}}">
+                {{#pix}}i/export, core, {{#str}}exportpdf, syllabus{{/str}}{{/pix}}
+                <span class="d-none d-sm-inline">{{#str}}exportpdf, syllabus{{/str}}</span>
+            </button>
+            {{#canviewhistory}}
+                <a href="{{historyurl}}" class="btn btn-outline-secondary btn-sm" title="{{#str}}revisionhistory, syllabus{{/str}}">
+                    {{#pix}}i/report, core, {{#str}}revisionhistory, syllabus{{/str}}{{/pix}}
+                    <span class="d-none d-sm-inline">{{#str}}revisionhistory, syllabus{{/str}}</span>
+                </a>
+            {{/canviewhistory}}
+            {{#canedit}}
+                <a href="{{editurl}}" class="btn btn-outline-primary btn-sm">
+                    {{#pix}}t/edit, core, {{#str}}editsection, syllabus{{/str}}{{/pix}}
+                    <span class="d-none d-sm-inline">{{#str}}editsection, syllabus{{/str}}</span>
+                </a>
+            {{/canedit}}
+        </div>
+    </div>
+
+    {{#hassections}}
+        {{! Standard and Modal styles use tabs/pills }}
+        {{#isstandardstyle}}
+            {{> mod_syllabus/view_tabs}}
+        {{/isstandardstyle}}
+
+        {{#ismodalstyle}}
+            {{> mod_syllabus/view_tabs}}
+        {{/ismodalstyle}}
+
+        {{#isinlinestyle}}
+            {{> mod_syllabus/view_tabs}}
+        {{/isinlinestyle}}
+
+        {{#isaccordionstyle}}
+            {{> mod_syllabus/view_accordion}}
+        {{/isaccordionstyle}}
+
+        {{#iscardsstyle}}
+            {{> mod_syllabus/view_cards}}
+        {{/iscardsstyle}}
+    {{/hassections}}
+
+    {{^hassections}}
+        <div class="alert alert-info">{{#str}}nosections, syllabus{{/str}}</div>
+    {{/hassections}}
+
+    {{! Completion acknowledgement }}
+    {{#completionacknowledge}}
+        <div class="mod-syllabus-acknowledgement mt-4 p-3 border rounded">
+            {{#acknowledged}}
+                <div class="alert alert-success mb-0">
+                    {{#pix}}i/valid, core{{/pix}}
+                    {{#str}}syllabusacknowledged, syllabus{{/str}}
+                </div>
+            {{/acknowledged}}
+            {{^acknowledged}}
+                <form id="syllabus-acknowledge-form-{{syllabusid}}" method="post" action="">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="syllabusid" value="{{syllabusid}}">
+                    <input type="hidden" name="cmid" value="{{cmid}}">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="acknowledge-check-{{syllabusid}}" required>
+                        <label class="form-check-label" for="acknowledge-check-{{syllabusid}}">
+                            {{#str}}acknowledgesyllabus, syllabus{{/str}}
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="acknowledge-btn-{{syllabusid}}" disabled>
+                        {{#str}}acknowledgesyllabus, syllabus{{/str}}
+                    </button>
+                </form>
+            {{/acknowledged}}
+        </div>
+    {{/completionacknowledge}}
+
+    <div class="mod-syllabus-footer text-muted small mt-3">
+        {{#str}}lastmodified, syllabus, {{lastmodified}}{{/str}}
+    </div>
+</div>
+
+{{#js}}
+require(['mod_syllabus/view'], function(View) {
+    View.init({{syllabusid}}, {{cmid}}, '{{displaystyle}}');
+});
+{{/js}}

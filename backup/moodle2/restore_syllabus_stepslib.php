@@ -1,0 +1,270 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Restore steps for mod_syllabus.
+ *
+ * @package     mod_syllabus
+ * @copyright   2026 South African Theological Seminary <mathieu@sats.ac.za>
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/**
+ * Structure step to restore one syllabus activity.
+ */
+class restore_syllabus_activity_structure_step extends restore_activity_structure_step {
+    /**
+     * Define the restore structure.
+     *
+     * @return array
+     */
+    protected function define_structure(): array {
+        $userinfo = $this->get_setting_value('userinfo');
+
+        $paths = [];
+        $paths[] = new restore_path_element('syllabus', '/activity/syllabus');
+        $paths[] = new restore_path_element('syllabus_section', '/activity/syllabus/sections/section');
+
+        $paths[] = new restore_path_element(
+            'syllabus_revision',
+            '/activity/syllabus/revisions/revision'
+        );
+
+        // Pedagogical enhancement tables.
+        $paths[] = new restore_path_element(
+            'syllabus_material_item',
+            '/activity/syllabus/material_items/material_item'
+        );
+        $paths[] = new restore_path_element(
+            'syllabus_coi_tag',
+            '/activity/syllabus/coi_tags/coi_tag'
+        );
+        $paths[] = new restore_path_element(
+            'syllabus_bib_entry',
+            '/activity/syllabus/bib_entries/bib_entry'
+        );
+        $paths[] = new restore_path_element(
+            'syllabus_outcome_item',
+            '/activity/syllabus/outcome_items/outcome_item'
+        );
+        $paths[] = new restore_path_element(
+            'syllabus_assessment_item',
+            '/activity/syllabus/assessment_items/assessment_item'
+        );
+        $paths[] = new restore_path_element(
+            'syllabus_alignment',
+            '/activity/syllabus/alignments/alignment'
+        );
+
+        if ($userinfo) {
+            $paths[] = new restore_path_element(
+                'syllabus_acknowledgement',
+                '/activity/syllabus/acknowledgements/acknowledgement'
+            );
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Process the syllabus element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $data->course = $this->get_courseid();
+        $data->timecreated = $this->apply_date_offset($data->timecreated);
+        $data->timemodified = $this->apply_date_offset($data->timemodified);
+
+        $newitemid = $DB->insert_record('syllabus', $data);
+        $this->apply_activity_instance($newitemid);
+    }
+
+    /**
+     * Process a section element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_section(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $oldid = $data->id;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        $data->timecreated = $this->apply_date_offset($data->timecreated);
+        $data->timemodified = $this->apply_date_offset($data->timemodified);
+
+        $newitemid = $DB->insert_record('syllabus_sections', $data);
+        $this->set_mapping('syllabus_section', $oldid, $newitemid, true);
+    }
+
+    /**
+     * Process an acknowledgement element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_acknowledgement(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        $data->userid = $this->get_mappingid('user', $data->userid);
+        $data->timeacknowledged = $this->apply_date_offset($data->timeacknowledged);
+
+        if ($data->userid) {
+            $DB->insert_record('syllabus_acknowledgements', $data);
+        }
+    }
+
+    /**
+     * Process a revision element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_revision(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+
+        // Map the section ID if it exists.
+        if (!empty($data->sectionid)) {
+            $newsectionid = $this->get_mappingid('syllabus_section', $data->sectionid);
+            $data->sectionid = $newsectionid ?: $data->sectionid;
+        }
+
+        // Map the user ID.
+        $data->userid = $this->get_mappingid('user', $data->userid) ?: $data->userid;
+
+        $DB->insert_record('syllabus_revisions', $data);
+    }
+
+    /**
+     * Process a material item element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_material_item(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        if (!empty($data->sectionid)) {
+            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
+        }
+
+        $DB->insert_record('syllabus_material_items', $data);
+    }
+
+    /**
+     * Process a CoI tag element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_coi_tag(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        if (!empty($data->sectionid)) {
+            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
+        }
+
+        $DB->insert_record('syllabus_coi_tags', $data);
+    }
+
+    /**
+     * Process a bibliography entry element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_bib_entry(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        if (!empty($data->sectionid)) {
+            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
+        }
+
+        $DB->insert_record('syllabus_bib_entries', $data);
+    }
+
+    /**
+     * Process an outcome item element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_outcome_item(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $oldid = $data->id;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        if (!empty($data->sectionid)) {
+            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
+        }
+
+        $newitemid = $DB->insert_record('syllabus_outcome_items', $data);
+        $this->set_mapping('syllabus_outcome_item', $oldid, $newitemid);
+    }
+
+    /**
+     * Process an assessment item element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_assessment_item(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $oldid = $data->id;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        if (!empty($data->sectionid)) {
+            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
+        }
+
+        $newitemid = $DB->insert_record('syllabus_assessment_items', $data);
+        $this->set_mapping('syllabus_assessment_item', $oldid, $newitemid);
+    }
+
+    /**
+     * Process an alignment element.
+     *
+     * @param array $data The data to process.
+     */
+    protected function process_syllabus_alignment(array $data): void {
+        global $DB;
+
+        $data = (object) $data;
+        $data->syllabusid = $this->get_new_parentid('syllabus');
+        $data->outcomeid = $this->get_mappingid('syllabus_outcome_item', $data->outcomeid) ?: $data->outcomeid;
+        $data->assessmentid = $this->get_mappingid('syllabus_assessment_item', $data->assessmentid) ?: $data->assessmentid;
+
+        $DB->insert_record('syllabus_alignment', $data);
+    }
+
+    /**
+     * After execution, add related files.
+     */
+    protected function after_execute(): void {
+        $this->add_related_files('mod_syllabus', 'intro', null);
+        $this->add_related_files('mod_syllabus', 'sectioncontent', 'syllabus_section');
+    }
+}

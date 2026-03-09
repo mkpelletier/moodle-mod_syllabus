@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_syllabus/template_picker
+
+    Template picker panel for section content editor.
+
+    Context variables required for this template:
+    * templates - Array of template objects with key, name, description, content.
+    * hastemplates - Whether templates are available.
+    * sectionid - The section ID being edited.
+}}
+
+<div class="mod-syllabus-template-picker card mb-3" id="template-picker-{{sectionid}}">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            {{#pix}}i/withsubcat, core{{/pix}}
+            {{#str}}templates, syllabus{{/str}}
+        </h5>
+        <button type="button" class="btn btn-sm btn-outline-secondary mod-syllabus-template-picker-close"
+                aria-label="{{#str}}closebuttontitle{{/str}}">
+            &times;
+        </button>
+    </div>
+    <div class="card-body">
+        {{#hastemplates}}
+            <p class="text-muted small">{{#str}}templates_help, syllabus{{/str}}</p>
+            <div class="list-group">
+                {{#templates}}
+                    <div class="list-group-item list-group-item-action mod-syllabus-template-item"
+                         data-templatekey="{{key}}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{name}}</h6>
+                                <small class="text-muted">{{description}}</small>
+                            </div>
+                            <div class="d-flex gap-1 ms-2">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-info mod-syllabus-template-preview-btn"
+                                        data-templatekey="{{key}}"
+                                        title="{{#str}}templatepreview, syllabus{{/str}}">
+                                    {{#pix}}i/preview, core{{/pix}}
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-primary mod-syllabus-template-apply-btn"
+                                        data-templatekey="{{key}}"
+                                        title="{{#str}}applytemplate, syllabus{{/str}}">
+                                    {{#str}}applytemplate, syllabus{{/str}}
+                                </button>
+                            </div>
+                        </div>
+                        {{! Preview area, hidden by default }}
+                        <div class="mod-syllabus-template-preview mt-2 d-none border-top pt-2"
+                             id="template-preview-{{key}}">
+                            <div class="mod-syllabus-template-preview-content bg-light p-2 rounded small">
+                                {{{content}}}
+                            </div>
+                        </div>
+                    </div>
+                {{/templates}}
+            </div>
+        {{/hastemplates}}
+        {{^hastemplates}}
+            <p class="text-muted">{{#str}}notemplates, syllabus{{/str}}</p>
+        {{/hastemplates}}
+    </div>
+</div>

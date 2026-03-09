@@ -1,0 +1,1430 @@
+/* This file is part of Moodle - http://moodle.org/
+ *
+ * Moodle is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Moodle is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/**
+ * Styles for mod_syllabus.
+ *
+ * @package     mod_syllabus
+ * @copyright   2026 South African Theological Seminary <mathieu@sats.ac.za>
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/* ========================================
+   Base styles
+   ======================================== */
+
+.mod-syllabus {
+    position: relative;
+}
+
+.mod-syllabus-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mod-syllabus-search {
+    max-width: 350px;
+}
+
+.mod-syllabus-section-content {
+    padding: 1rem 0;
+    line-height: 1.7;
+}
+
+.mod-syllabus-section-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.mod-syllabus-footer {
+    border-top: 1px solid #dee2e6;
+    padding-top: 0.5rem;
+}
+
+/* ========================================
+   Tab/pill navigation
+   ======================================== */
+
+.mod-syllabus-nav,
+.mod-syllabus ul.nav,
+.course-content .section-item .activity-item ul.mod-syllabus-nav,
+.course-content .section-item ul.mod-syllabus-nav,
+.mod-syllabus-modal ul.nav {
+    flex-wrap: wrap;
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
+.mod-syllabus-nav li,
+.mod-syllabus ul.nav li,
+.mod-syllabus-modal ul.nav li {
+    list-style: none;
+}
+
+.mod-syllabus-nav .nav-link {
+    transition: all 0.2s ease;
+}
+
+.mod-syllabus-nav .nav-link.mod-syllabus-hidden-section {
+    opacity: 0.5;
+    font-style: italic;
+    border-style: dashed !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.mod-syllabus-hidden-section-content {
+    opacity: 0.5;
+    border: 2px dashed #6c757d;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+    position: relative;
+}
+
+.mod-syllabus-accordion .accordion-button.mod-syllabus-hidden-section {
+    opacity: 0.5;
+    font-style: italic;
+}
+
+.mod-syllabus .tab-pane {
+    animation: syllabusTabFadeIn 0.3s ease;
+}
+
+@keyframes syllabusTabFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   Accordion style
+   ======================================== */
+
+.mod-syllabus-accordion .accordion-button:not(.collapsed) {
+    font-weight: 600;
+}
+
+.mod-syllabus-accordion .accordion-collapse {
+    transition: all 0.35s ease;
+}
+
+/* ========================================
+   Card/tile style
+   ======================================== */
+
+.mod-syllabus-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #dee2e6;
+}
+
+.mod-syllabus-card:hover,
+.mod-syllabus-card:focus {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.mod-syllabus-card:focus {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.mod-syllabus-card-preview {
+    font-size: 0.9rem;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.mod-syllabus-card-detail {
+    animation: syllabusCardSlideIn 0.3s ease;
+}
+
+@keyframes syllabusCardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ========================================
+   Modal style
+   ======================================== */
+
+.mod-syllabus-modal .modal-dialog {
+    max-width: 90vw;
+    max-height: 90vh;
+}
+
+.mod-syllabus-modal .modal-body {
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
+.mod-syllabus-modal .tab-content {
+    transition: opacity 0.2s ease;
+}
+
+.mod-syllabus-modal-launch {
+    display: block;
+    margin: 2rem auto;
+    padding: 0.75rem 2rem;
+    font-size: 1.1rem;
+}
+
+/* ========================================
+   Inline style
+   ======================================== */
+
+.mod-syllabus-inline .mod-syllabus-section-content {
+    border-left: 3px solid #0d6efd;
+    padding-left: 1rem;
+}
+
+/* ========================================
+   Teaching team
+   ======================================== */
+
+.mod-syllabus-team-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mod-syllabus-team-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.mod-syllabus-team-avatar {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border: 3px solid #dee2e6;
+}
+
+/* ========================================
+   Search
+   ======================================== */
+
+.mod-syllabus-highlight {
+    background-color: #fff3cd;
+    padding: 0.1em 0.2em;
+    border-radius: 2px;
+}
+
+.mod-syllabus-search-hidden {
+    display: none !important; /* stylelint-disable-line declaration-no-important */
+}
+
+/* ========================================
+   Completion acknowledgement
+   ======================================== */
+
+.mod-syllabus-acknowledgement {
+    background-color: #f8f9fa;
+}
+
+/* ========================================
+   Bloom's taxonomy colours
+   ======================================== */
+
+.mod-syllabus-bloom-header-remember {
+    background-color: #e8f4f8;
+    color: #1a5276;
+}
+
+.mod-syllabus-bloom-header-understand {
+    background-color: #eaf4ea;
+    color: #1e7d32;
+}
+
+.mod-syllabus-bloom-header-apply {
+    background-color: #fff8e1;
+    color: #f57f17;
+}
+
+.mod-syllabus-bloom-header-analyse {
+    background-color: #fce4ec;
+    color: #c62828;
+}
+
+.mod-syllabus-bloom-header-evaluate {
+    background-color: #f3e5f5;
+    color: #6a1b9a;
+}
+
+.mod-syllabus-bloom-header-create {
+    background-color: #e8eaf6;
+    color: #283593;
+}
+
+.mod-syllabus-bloom-verbs {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.mod-syllabus-bloom-details[open] summary {
+    margin-bottom: 0.5rem;
+}
+
+/* ========================================
+   Completion badge
+   ======================================== */
+
+.mod-syllabus-completion-badge {
+    display: none;
+}
+
+.mod-syllabus-completion-badge.complete,
+.mod-syllabus-completion-badge.incomplete {
+    display: inline-block;
+}
+
+.mod-syllabus-completion-badge.incomplete::after {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #6c757d;
+    vertical-align: middle;
+}
+
+.mod-syllabus-completion-badge.complete::after {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #198754;
+    vertical-align: middle;
+}
+
+/* ========================================
+   Dark mode support (toggle-based)
+   ======================================== */
+
+.mod-syllabus-dark {
+    background-color: #1e1e1e;
+    color: #e0e0e0;
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+.mod-syllabus-dark .mod-syllabus-section-content {
+    color: #d0d0d0;
+}
+
+.mod-syllabus-dark .nav-link {
+    color: #adb5bd;
+}
+
+.mod-syllabus-dark .nav-link.active {
+    background-color: #333;
+    color: #fff;
+    border-color: #555;
+}
+
+.mod-syllabus-dark .nav-tabs {
+    border-bottom-color: #444;
+}
+
+.mod-syllabus-dark .form-control {
+    background-color: #2d2d2d;
+    border-color: #555;
+    color: #e0e0e0;
+}
+
+.mod-syllabus-dark .mod-syllabus-card {
+    background-color: #2d2d2d;
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+.mod-syllabus-dark .mod-syllabus-card:hover,
+.mod-syllabus-dark .mod-syllabus-card:focus {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.mod-syllabus-dark .mod-syllabus-highlight {
+    background-color: #5a4f00;
+    color: #fff;
+}
+
+.mod-syllabus-dark .mod-syllabus-acknowledgement {
+    background-color: #2d2d2d;
+    border-color: #444 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.mod-syllabus-dark .mod-syllabus-footer {
+    border-color: #444;
+    color: #888;
+}
+
+.mod-syllabus-dark .mod-syllabus-team-card {
+    background-color: #2d2d2d;
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+.mod-syllabus-dark .mod-syllabus-team-avatar {
+    border-color: #555;
+}
+
+.mod-syllabus-dark .accordion-item {
+    background-color: #2d2d2d;
+    border-color: #444;
+}
+
+.mod-syllabus-dark .accordion-button {
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+}
+
+.mod-syllabus-dark .accordion-button:not(.collapsed) {
+    background-color: #333;
+    color: #fff;
+}
+
+.mod-syllabus-dark .accordion-body {
+    background-color: #1e1e1e;
+}
+
+.mod-syllabus-dark .text-muted {
+    color: #888 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.mod-syllabus-dark .alert-info {
+    background-color: #1a3a4a;
+    border-color: #2a5a6a;
+    color: #b0d0e0;
+}
+
+.mod-syllabus-dark .alert-success {
+    background-color: #1a3a2a;
+    border-color: #2a5a3a;
+    color: #b0e0c0;
+}
+
+.mod-syllabus-dark .mod-syllabus-darkmode-toggle {
+    background-color: #444;
+    border-color: #666;
+    color: #ffc107;
+}
+
+.mod-syllabus-dark .mod-syllabus-inline .mod-syllabus-section-content {
+    border-left-color: #4a8af4;
+}
+
+/* ========================================
+   Revision history
+   ======================================== */
+
+.mod-syllabus-revision-table {
+    font-size: 0.9rem;
+}
+
+.mod-syllabus-revision-row:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+}
+
+.mod-syllabus-revision-detail td {
+    background-color: #f8f9fa;
+}
+
+.mod-syllabus-revision-content {
+    max-height: 300px;
+    overflow-y: auto;
+    font-size: 0.85rem;
+}
+
+.mod-syllabus-revision-toggle {
+    padding: 0.15rem 0.4rem;
+}
+
+/* ========================================
+   Template picker
+   ======================================== */
+
+.mod-syllabus-template-picker {
+    border-color: #0d6efd;
+}
+
+.mod-syllabus-template-picker .card-header {
+    background-color: #f0f4ff;
+}
+
+.mod-syllabus-template-item {
+    cursor: default;
+}
+
+.mod-syllabus-template-item:hover {
+    background-color: #f8f9fa;
+}
+
+.mod-syllabus-template-preview-content {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* ========================================
+   Import
+   ======================================== */
+
+.mod-syllabus-import-actions {
+    border-top: 1px solid #dee2e6;
+    padding-top: 1rem;
+}
+
+/* ========================================
+   Dark mode: revision history
+   ======================================== */
+
+.mod-syllabus-dark .mod-syllabus-revision-detail td {
+    background-color: #2d2d2d;
+}
+
+.mod-syllabus-dark .mod-syllabus-revision-content {
+    background-color: #333 !important; /* stylelint-disable-line declaration-no-important */
+    color: #e0e0e0;
+}
+
+.mod-syllabus-dark .mod-syllabus-template-picker {
+    background-color: #2d2d2d;
+    border-color: #555;
+}
+
+.mod-syllabus-dark .mod-syllabus-template-picker .card-header {
+    background-color: #333;
+    color: #e0e0e0;
+}
+
+.mod-syllabus-dark .mod-syllabus-template-item {
+    background-color: #2d2d2d;
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+.mod-syllabus-dark .mod-syllabus-template-item:hover {
+    background-color: #333;
+}
+
+.mod-syllabus-dark .mod-syllabus-template-preview-content {
+    background-color: #1e1e1e !important; /* stylelint-disable-line declaration-no-important */
+    color: #d0d0d0;
+}
+
+/* ========================================
+   Floating sidebar
+   ======================================== */
+
+.mod-syllabus-floating-tab {
+    position: fixed;
+    /* Clear Moodle's drawer toggle: navbar (60px) + 0.7rem + ~48px toggle + 28px gap. */
+    top: calc(60px + 0.7rem + 76px);
+    left: 0;
+    /* Below the course drawer (z-index 1015) so the drawer covers the tab when open. */
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: none;
+    border-radius: 0 10px 10px 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    font-size: 1.25rem;
+    color: #6b7280;
+    cursor: pointer;
+    transition: color 200ms, background 200ms;
+    text-decoration: none;
+}
+
+/* When inside format_simple's cog container, use flow layout instead of fixed positioning. */
+.mod-syllabus-floating-tab.mod-syllabus-floating-tab--inline {
+    position: static;
+    margin-top: 6px;
+    box-shadow: none;
+}
+
+.mod-syllabus-floating-tab:hover {
+    color: #2563eb;
+    background: #f0f4ff;
+}
+
+.mod-syllabus-floating-tab:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+
+.mod-syllabus-floating-tab.hidden {
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms;
+}
+
+/* Sidebar backdrop */
+.mod-syllabus-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1041;
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0);
+    transition: background 400ms cubic-bezier(0.4, 0, 0.2, 1),
+                backdrop-filter 400ms cubic-bezier(0.4, 0, 0.2, 1);
+    display: none;
+}
+
+.mod-syllabus-sidebar-backdrop.open {
+    display: block;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+}
+
+/* Sidebar panel */
+.mod-syllabus-sidebar-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 480px;
+    max-width: 90vw;
+    height: 100vh;
+    z-index: 1042;
+    background-color: #fff;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.mod-syllabus-sidebar-panel.open {
+    transform: translateX(0);
+}
+
+.mod-syllabus-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    flex-shrink: 0;
+}
+
+.mod-syllabus-sidebar-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mod-syllabus-sidebar-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.mod-syllabus-sidebar-search {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid #eee;
+    flex-shrink: 0;
+}
+
+.mod-syllabus-sidebar-nav-container {
+    padding: 0.5rem 1rem 0.5rem;
+    flex-shrink: 0;
+    overflow-x: auto;
+}
+
+.mod-syllabus-sidebar-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.mod-syllabus-sidebar-nav .nav-link {
+    font-size: 1rem;
+    padding: 0.4rem 0.65rem;
+    line-height: 1;
+}
+
+.mod-syllabus-sidebar-nav .nav-link .fa {
+    display: block;
+}
+
+.mod-syllabus-sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 1rem;
+    scrollbar-width: thin;
+}
+
+.mod-syllabus-sidebar-body .tab-pane {
+    animation: syllabusSidebarFadeIn 0.25s ease;
+}
+
+/* Teaching team tiles: stack full-width inside the sidebar panel. */
+.mod-syllabus-sidebar-body .mod-syllabus-teaching-team .col-sm-6,
+.mod-syllabus-sidebar-body .mod-syllabus-teaching-team .col-lg-4 {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+.mod-syllabus-sidebar-body .mod-syllabus-team-card .card-body {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 1rem;
+    padding: 0.75rem;
+}
+
+.mod-syllabus-sidebar-body .mod-syllabus-team-card .card-body > .mb-3 {
+    margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
+    flex-shrink: 0;
+}
+
+.mod-syllabus-sidebar-body .mod-syllabus-team-avatar {
+    width: 56px;
+    height: 56px;
+}
+
+.mod-syllabus-sidebar-body .mod-syllabus-team-card .d-flex.justify-content-center {
+    justify-content: flex-start !important; /* stylelint-disable-line declaration-no-important */
+}
+
+/* Schedule content: constrain within sidebar width. */
+.mod-syllabus-sidebar-body .courseschedule-playlist {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.mod-syllabus-sidebar-body .schedule-item {
+    flex-wrap: wrap;
+    padding: 0.75rem 0.5rem;
+}
+
+.mod-syllabus-sidebar-body .item-date {
+    flex: 0 0 auto;
+    font-size: 0.9rem;
+}
+
+.mod-syllabus-sidebar-body .item-title {
+    flex: 1 1 100%;
+    padding: 0.25rem 0;
+    font-size: 1rem;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.mod-syllabus-sidebar-body .item-time {
+    flex: 0 0 auto;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+.mod-syllabus-sidebar-body .courseschedule-playlist .badge {
+    font-size: 0.6rem;
+    padding: 0.2rem 0.5rem;
+}
+
+@keyframes syllabusSidebarFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mod-syllabus-sidebar-footer {
+    padding: 0.5rem 1rem;
+    border-top: 1px solid #dee2e6;
+    flex-shrink: 0;
+}
+
+/* Sidebar dark mode */
+.mod-syllabus-sidebar-panel.mod-syllabus-dark {
+    background-color: #1e1e1e;
+    border-radius: 0;
+    padding: 0;
+}
+
+.mod-syllabus-sidebar-panel.mod-syllabus-dark .mod-syllabus-sidebar-header {
+    border-bottom-color: #444;
+}
+
+.mod-syllabus-sidebar-panel.mod-syllabus-dark .mod-syllabus-sidebar-search {
+    border-bottom-color: #333;
+}
+
+.mod-syllabus-sidebar-panel.mod-syllabus-dark .mod-syllabus-sidebar-footer {
+    border-top-color: #444;
+}
+
+.mod-syllabus-sidebar-panel.mod-syllabus-dark .mod-syllabus-sidebar-close {
+    color: #adb5bd;
+    border-color: #555;
+}
+
+/* ========================================
+   Print styles
+   ======================================== */
+
+@media print {
+    .mod-syllabus-toolbar,
+    .mod-syllabus-bloom-picker,
+    .mod-syllabus-acknowledgement,
+    .mod-syllabus-modal-launch,
+    .mod-syllabus-nav,
+    .mod-syllabus-revision-history,
+    .mod-syllabus-template-picker,
+    .mod-syllabus-import-actions,
+    .mod-syllabus-floating-tab,
+    .mod-syllabus-sidebar-panel,
+    .mod-syllabus-sidebar-backdrop {
+        display: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .mod-syllabus .tab-pane {
+        display: block !important; /* stylelint-disable-line declaration-no-important */
+        opacity: 1 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .mod-syllabus .accordion-collapse {
+        display: block !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .mod-syllabus-section-content {
+        page-break-inside: avoid;
+    }
+}
+
+/* ========================================
+   Study material type icons
+   ======================================== */
+
+.mod-syllabus-material-item {
+    padding: 0.25rem 0;
+}
+
+.mod-syllabus-material-icon {
+    flex-shrink: 0;
+    width: 24px;
+    text-align: center;
+    margin-top: 2px;
+}
+
+.mod-syllabus-materials-list h4 {
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 0.25rem;
+}
+
+/* ========================================
+   CoI presence badges
+   ======================================== */
+
+.mod-syllabus-coi-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    margin-left: 0.25rem;
+    color: #fff;
+    vertical-align: middle;
+}
+
+.mod-syllabus-coi-badge-teaching {
+    background-color: #0d6efd;
+}
+
+.mod-syllabus-coi-badge-social {
+    background-color: #198754;
+}
+
+.mod-syllabus-coi-badge-cognitive {
+    background-color: #dc3545;
+}
+
+/* ========================================
+   Bibliography entries
+   ======================================== */
+
+.mod-syllabus-bibliography {
+    font-size: 0.95rem;
+}
+
+.mod-syllabus-bib-entry {
+    text-indent: -2em;
+    padding-left: 2em;
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+}
+
+.mod-syllabus-bib-entries a {
+    word-break: break-all;
+}
+
+/* ========================================
+   Alignment matrix
+   ======================================== */
+
+.mod-syllabus-alignment-matrix {
+    overflow-x: auto;
+}
+
+.mod-syllabus-matrix-table {
+    font-size: 0.85rem;
+}
+
+.mod-syllabus-matrix-corner {
+    background-color: #f8f9fa;
+}
+
+.mod-syllabus-matrix-col-header,
+.mod-syllabus-matrix-row-header {
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.mod-syllabus-matrix-cell {
+    width: 40px;
+    min-width: 40px;
+    cursor: default;
+}
+
+.mod-syllabus-matrix-cell[role="button"] {
+    cursor: pointer;
+}
+
+.mod-syllabus-matrix-cell[role="button"]:hover {
+    background-color: #e8f4f8;
+}
+
+.mod-syllabus-matrix-aligned {
+    background-color: #d4edda;
+}
+
+.mod-syllabus-matrix-unaligned {
+    background-color: #fff3cd;
+}
+
+/* ========================================
+   Dark mode: pedagogical enhancements
+   ======================================== */
+
+.mod-syllabus-dark .mod-syllabus-materials-list h4 {
+    border-bottom-color: #444;
+}
+
+.mod-syllabus-dark .mod-syllabus-bib-entry {
+    color: #d0d0d0;
+}
+
+.mod-syllabus-dark .mod-syllabus-matrix-corner {
+    background-color: #333;
+}
+
+.mod-syllabus-dark .mod-syllabus-matrix-aligned {
+    background-color: #1a3a2a;
+}
+
+.mod-syllabus-dark .mod-syllabus-matrix-unaligned {
+    background-color: #3a3a1a;
+}
+
+.mod-syllabus-dark .mod-syllabus-matrix-cell[role="button"]:hover {
+    background-color: #2a3a4a;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+@media (max-width: 768px) {
+    .mod-syllabus-search {
+        max-width: 100%;
+    }
+
+    .mod-syllabus-toolbar {
+        flex-direction: column;
+        align-items: stretch !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .mod-syllabus-actions {
+        justify-content: flex-end;
+    }
+
+    .mod-syllabus-nav .nav-link {
+        font-size: 0.9rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .mod-syllabus-modal .modal-dialog {
+        max-width: 100vw;
+        margin: 0.5rem;
+    }
+
+    .mod-syllabus-sidebar-panel {
+        width: 100vw;
+        max-width: 100vw;
+    }
+}
+
+/* ========================================
+   Course schedule (from mod_courseschedule)
+   ======================================== */
+
+.courseschedule-playlist {
+    width: 100%;
+    margin: 1rem 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.schedule-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.item-date {
+    flex: 0 0 160px;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.item-title {
+    flex: 1;
+    padding: 0 1.5rem;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.item-time {
+    flex: 0 0 130px;
+    text-align: right;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.courseschedule-playlist .badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .schedule-item {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+    }
+
+    .item-date,
+    .item-time {
+        width: 100%;
+        text-align: left;
+    }
+
+    .item-time {
+        text-align: right;
+        margin-top: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .item-title {
+        padding: 0.5rem 0;
+        width: 100%;
+    }
+}
+
+.courseschedule-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    font-size: 1.1rem;
+    border-radius: 12px;
+    color: #666;
+    background: #f8f9fa;
+}
+
+/* Theme: Classic */
+.courseschedule-theme-classic .schedule-item {
+    background: #fff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    border-left: 5px solid #0d553f;
+}
+
+.courseschedule-theme-classic .schedule-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+
+.courseschedule-theme-classic .schedule-item.past {
+    opacity: 0.75;
+    background: #f8f9fa;
+    border-left-color: #aaa;
+}
+
+.courseschedule-theme-classic .schedule-item.past .item-title {
+    text-decoration: line-through;
+    color: #666;
+}
+
+.courseschedule-theme-classic .schedule-item.past .item-time {
+    color: #888;
+}
+
+.courseschedule-theme-classic .item-date { color: #222; }
+.courseschedule-theme-classic .item-title { color: #222; }
+.courseschedule-theme-classic .item-time { color: #0d553f; }
+.courseschedule-theme-classic .badge-due { background: #bc8d16; color: white; }
+.courseschedule-theme-classic .badge-close { background: #ae132a; color: white; }
+.courseschedule-theme-classic .badge-open { background: #28a745; color: white; }
+.courseschedule-theme-classic .badge-reminder { background: #7f58a5; color: white; }
+
+/* Theme: Dark */
+.courseschedule-theme-dark {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 0.75rem;
+}
+
+.courseschedule-theme-dark .schedule-item {
+    background: #16213e;
+    border-left: 4px solid #0f3460;
+    border-radius: 8px;
+    margin-bottom: 4px;
+}
+
+.courseschedule-theme-dark .schedule-item:hover {
+    background: #1a2744;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.courseschedule-theme-dark .schedule-item.past {
+    opacity: 0.5;
+    border-left-color: #333;
+}
+
+.courseschedule-theme-dark .schedule-item.past .item-title {
+    text-decoration: line-through;
+    color: #666;
+}
+
+.courseschedule-theme-dark .item-date { color: #a8b2d1; }
+.courseschedule-theme-dark .item-title { color: #ccd6f6; }
+.courseschedule-theme-dark .item-time { color: #64ffda; }
+.courseschedule-theme-dark .badge-due { background: #e2b340; color: #1a1a2e; }
+.courseschedule-theme-dark .badge-close { background: #ff6b6b; color: #1a1a2e; }
+.courseschedule-theme-dark .badge-open { background: #51cf66; color: #1a1a2e; }
+.courseschedule-theme-dark .badge-reminder { background: #cc5de8; color: #1a1a2e; }
+
+/* Theme: Minimal */
+.courseschedule-theme-minimal .schedule-item {
+    background: transparent;
+    border-bottom: 1px solid #e9ecef;
+    border-left: none;
+    padding: 1.25rem 0.5rem;
+    border-radius: 0;
+}
+
+.courseschedule-theme-minimal .schedule-item:last-child {
+    border-bottom: none;
+}
+
+.courseschedule-theme-minimal .schedule-item:hover {
+    background: #f8f9fa;
+}
+
+.courseschedule-theme-minimal .schedule-item.past {
+    opacity: 0.5;
+}
+
+.courseschedule-theme-minimal .schedule-item.past .item-title {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.courseschedule-theme-minimal .item-date {
+    color: #999;
+    font-weight: 400;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.courseschedule-theme-minimal .item-title {
+    color: #333;
+    font-weight: 400;
+}
+
+.courseschedule-theme-minimal .item-time {
+    color: #999;
+    font-weight: 400;
+    font-size: 0.95rem;
+}
+
+.courseschedule-theme-minimal .badge {
+    background: transparent;
+    border: 1px solid #ccc;
+    color: #666;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.65rem;
+}
+
+.courseschedule-theme-minimal .badge-due { border-color: #bc8d16; color: #bc8d16; }
+.courseschedule-theme-minimal .badge-close { border-color: #ae132a; color: #ae132a; }
+.courseschedule-theme-minimal .badge-open { border-color: #28a745; color: #28a745; }
+.courseschedule-theme-minimal .badge-reminder { border-color: #7f58a5; color: #7f58a5; }
+
+/* Theme: Streaming */
+.courseschedule-theme-streaming {
+    background: #121212;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.courseschedule-theme-streaming .schedule-item {
+    background: #181818;
+    border-left: none;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    padding: 1.1rem 1.5rem;
+    cursor: default;
+}
+
+.courseschedule-theme-streaming .schedule-item:hover {
+    background: #282828;
+    transform: scale(1.01);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.courseschedule-theme-streaming .schedule-item.future {
+    border-left: 4px solid transparent;
+    border-image: linear-gradient(180deg, #1db954, #1ed760) 1;
+}
+
+.courseschedule-theme-streaming .schedule-item.past {
+    opacity: 0.45;
+}
+
+.courseschedule-theme-streaming .schedule-item.past .item-title {
+    text-decoration: line-through;
+    color: #555;
+}
+
+.courseschedule-theme-streaming .item-date {
+    color: #b3b3b3;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.courseschedule-theme-streaming .item-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.3px;
+}
+
+.courseschedule-theme-streaming .item-time {
+    color: #1db954;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.courseschedule-theme-streaming .badge {
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 0.6rem;
+    letter-spacing: 1.2px;
+    padding: 0.3rem 0.6rem;
+}
+
+.courseschedule-theme-streaming .badge-due { background: #1db954; color: #000; }
+.courseschedule-theme-streaming .badge-close { background: #e50914; color: #fff; }
+.courseschedule-theme-streaming .badge-open { background: #1ed760; color: #000; }
+.courseschedule-theme-streaming .badge-reminder { background: #b4a7d6; color: #000; }
+
+/* Theme: Academic */
+.courseschedule-theme-academic {
+    font-family: "Georgia", "Times New Roman", "Palatino Linotype", serif;
+    border: 1px solid #c9b99a;
+    border-radius: 2px;
+    background: #faf8f4;
+}
+
+.courseschedule-theme-academic .schedule-item {
+    background: #faf8f4;
+    border-bottom: 1px solid #e0d6c2;
+    border-left: 4px solid #8b6914;
+    padding: 1rem 1.25rem;
+}
+
+.courseschedule-theme-academic .schedule-item:last-child {
+    border-bottom: none;
+}
+
+.courseschedule-theme-academic .schedule-item:hover {
+    background: #f4f0e6;
+}
+
+.courseschedule-theme-academic .schedule-item.past {
+    opacity: 0.6;
+    border-left-color: #bfb89a;
+}
+
+.courseschedule-theme-academic .schedule-item.past .item-title {
+    text-decoration: line-through;
+    color: #8a8070;
+}
+
+.courseschedule-theme-academic .item-date {
+    color: #5a4a2a;
+    font-weight: 600;
+    font-style: italic;
+    font-size: 1rem;
+}
+
+.courseschedule-theme-academic .item-title {
+    color: #2c1f0a;
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+.courseschedule-theme-academic .item-time {
+    color: #6b5a3a;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1rem;
+}
+
+.courseschedule-theme-academic .badge {
+    border-radius: 2px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    padding: 0.25rem 0.6rem;
+}
+
+.courseschedule-theme-academic .badge-due { background: #8b6914; color: #fff; }
+.courseschedule-theme-academic .badge-close { background: #7a2e2e; color: #fff; }
+.courseschedule-theme-academic .badge-open { background: #3a6b3a; color: #fff; }
+.courseschedule-theme-academic .badge-reminder { background: #5c4a82; color: #fff; }
+
+/* Theme: Colorful */
+.courseschedule-theme-colorful {
+    background: #f0f4ff;
+    border-radius: 16px;
+    padding: 0.75rem;
+}
+
+.courseschedule-theme-colorful .schedule-item {
+    background: #fff;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    border-left: 6px solid #4dabf7;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 1rem 1.25rem;
+}
+
+.courseschedule-theme-colorful .schedule-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.courseschedule-theme-colorful .schedule-item.type-due {
+    border-left-color: #fab005;
+}
+
+.courseschedule-theme-colorful .schedule-item.type-close {
+    border-left-color: #fa5252;
+}
+
+.courseschedule-theme-colorful .schedule-item.type-open {
+    border-left-color: #40c057;
+}
+
+.courseschedule-theme-colorful .schedule-item.type-timeline {
+    border-left-color: #be4bdb;
+}
+
+.courseschedule-theme-colorful .schedule-item.past {
+    opacity: 0.55;
+}
+
+.courseschedule-theme-colorful .schedule-item.past .item-title {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.courseschedule-theme-colorful .item-date {
+    color: #495057;
+    font-weight: 700;
+}
+
+.courseschedule-theme-colorful .item-title {
+    color: #212529;
+    font-weight: 500;
+}
+
+.courseschedule-theme-colorful .item-time {
+    color: #495057;
+}
+
+.courseschedule-theme-colorful .badge {
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.7rem;
+}
+
+.courseschedule-theme-colorful .badge-due { background: #fff3bf; color: #8b6914; }
+.courseschedule-theme-colorful .badge-close { background: #ffe3e3; color: #ae132a; }
+.courseschedule-theme-colorful .badge-open { background: #d3f9d8; color: #1a7a2e; }
+.courseschedule-theme-colorful .badge-reminder { background: #f3d9fa; color: #6b2fa0; }
