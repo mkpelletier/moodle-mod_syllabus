@@ -50,31 +50,55 @@ const fetchTemplates = async(sectiontype) => {
 };
 
 /**
- * Set content in the Moodle editor (Atto or TinyMCE).
+ * Find the TinyMCE editor instance for the content editor.
+ *
+ * Moodle's TinyMCE registers editors under the textarea ID, not the
+ * editable div ID. We search all tinymce instances for a match.
+ *
+ * @returns {Object|null} The TinyMCE editor instance, or null.
+ */
+const findTinyMCE = () => {
+    if (typeof window.tinymce === 'undefined') {
+        return null;
+    }
+    // Try the textarea ID directly (Moodle names it id_content_editor).
+    const editor = window.tinymce.get('id_content_editor');
+    if (editor) {
+        return editor;
+    }
+    // Fallback: find any editor whose target textarea ID contains 'content_editor'.
+    for (const ed of window.tinymce.get()) {
+        if (ed.getElement && ed.getElement().id && ed.getElement().id.includes('content_editor')) {
+            return ed;
+        }
+    }
+    return null;
+};
+
+/**
+ * Set content in the Moodle editor (TinyMCE or Atto).
  *
  * @param {string} editorId The editor element ID.
  * @param {string} content The HTML content to set.
  */
 const setEditorContent = (editorId, content) => {
     // Try TinyMCE first.
-    if (typeof window.tinymce !== 'undefined') {
-        const editor = window.tinymce.get(editorId);
-        if (editor) {
-            editor.setContent(content);
-            editor.fire('change');
-            return;
-        }
+    const tinyEditor = findTinyMCE();
+    if (tinyEditor) {
+        tinyEditor.setContent(content);
+        tinyEditor.fire('change');
+        return;
     }
 
     // Try Atto - the content is in an editable div.
-    const attoEditor = document.querySelector(`[data-fieldtype="editor"] [contenteditable="true"]`);
-    if (attoEditor) {
+    const attoEditor = document.getElementById(editorId)
+        || document.querySelector(`[data-fieldtype="editor"] [contenteditable="true"]`);
+    if (attoEditor && attoEditor.getAttribute('contenteditable') === 'true') {
         attoEditor.innerHTML = content;
-        // Trigger input event for Atto to detect the change.
         attoEditor.dispatchEvent(new Event('input', {bubbles: true}));
 
         // Also update the hidden textarea.
-        const textarea = document.getElementById(editorId);
+        const textarea = document.getElementById('id_content_editor');
         if (textarea) {
             textarea.value = content;
         }
@@ -82,7 +106,7 @@ const setEditorContent = (editorId, content) => {
     }
 
     // Fallback: directly set the textarea.
-    const textarea = document.getElementById(editorId);
+    const textarea = document.getElementById('id_content_editor') || document.getElementById(editorId);
     if (textarea) {
         textarea.value = content;
     }
@@ -187,22 +211,21 @@ const attachPickerEvents = (container, editorId) => {
  */
 const checkEditorHasContent = (editorId) => {
     // Try TinyMCE.
-    if (typeof window.tinymce !== 'undefined') {
-        const editor = window.tinymce.get(editorId);
-        if (editor) {
-            const content = editor.getContent({format: 'text'}).trim();
-            return content.length > 0;
-        }
+    const tinyEditor = findTinyMCE();
+    if (tinyEditor) {
+        const content = tinyEditor.getContent({format: 'text'}).trim();
+        return content.length > 0;
     }
 
     // Try Atto.
-    const attoEditor = document.querySelector(`[data-fieldtype="editor"] [contenteditable="true"]`);
-    if (attoEditor) {
+    const attoEditor = document.getElementById(editorId)
+        || document.querySelector(`[data-fieldtype="editor"] [contenteditable="true"]`);
+    if (attoEditor && attoEditor.getAttribute('contenteditable') === 'true') {
         return attoEditor.textContent.trim().length > 0;
     }
 
     // Fallback to textarea.
-    const textarea = document.getElementById(editorId);
+    const textarea = document.getElementById('id_content_editor') || document.getElementById(editorId);
     if (textarea) {
         return textarea.value.trim().length > 0;
     }

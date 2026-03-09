@@ -297,5 +297,18 @@ function xmldb_syllabus_upgrade(int $oldversion): bool {
         upgrade_mod_savepoint(true, 2026031300, 'syllabus');
     }
 
+    if ($oldversion < 2026031400) {
+        // Widen shortname columns from CHAR(20) to CHAR(255) on outcome and assessment tables.
+        $table = new xmldb_table('syllabus_outcome_items');
+        $field = new xmldb_field('shortname', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
+        $dbman->change_field_precision($table, $field);
+
+        $table = new xmldb_table('syllabus_assessment_items');
+        $field = new xmldb_field('shortname', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
+        $dbman->change_field_precision($table, $field);
+
+        upgrade_mod_savepoint(true, 2026031400, 'syllabus');
+    }
+
     return true;
 }

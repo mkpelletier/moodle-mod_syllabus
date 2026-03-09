@@ -94,6 +94,7 @@ class alignment_manager {
     public static function save_outcome(object $data): int {
         global $DB;
         $now = time();
+        $data->shortname = \core_text::substr(trim($data->shortname), 0, 255);
         $data->timemodified = $now;
         if (!empty($data->id)) {
             $DB->update_record('syllabus_outcome_items', $data);
@@ -112,6 +113,7 @@ class alignment_manager {
     public static function save_assessment(object $data): int {
         global $DB;
         $now = time();
+        $data->shortname = \core_text::substr(trim($data->shortname), 0, 255);
         $data->timemodified = $now;
         if (!empty($data->id)) {
             $DB->update_record('syllabus_assessment_items', $data);
