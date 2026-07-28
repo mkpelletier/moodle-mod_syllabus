@@ -54,4 +54,14 @@ if ($ADMIN->fulltree) {
         'tabs',
         $taboptions
     ));
+
+    // Messaging provider — only show satsmail option if the plugin is installed.
+    if (\core_component::get_component_directory('local_satsmail') !== null) {
+        $settings->add(new admin_setting_configcheckbox(
+            'mod_syllabus/usesatsmail',
+            get_string('setting_usesatsmail', 'syllabus'),
+            get_string('setting_usesatsmail_desc', 'syllabus'),
+            1
+        ));
+    }
 }

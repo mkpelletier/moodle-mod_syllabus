@@ -32,6 +32,11 @@ Maturity raised from `MATURITY_BETA` to `MATURITY_STABLE`.
 
 ### Added
 
+- Optional `usesatsmail` setting. When `local_satsmail` is installed, the Message
+  button on the teaching team tab can open a new message in the course webmail
+  instead of Moodle's internal messaging. The setting only appears when
+  `local_satsmail` is present, and messaging falls back to core messaging when it is
+  disabled or the user is not enrolled.
 - GitHub Actions workflow running [moodle-plugin-ci](https://github.com/moodlehq/moodle-plugin-ci)
   on every push and pull request, covering Moodle 5.0, 5.1 and 5.2 across PostgreSQL
   and MariaDB: phplint, phpmd, phpcs, phpdoc, validate, savepoints, mustache lint,

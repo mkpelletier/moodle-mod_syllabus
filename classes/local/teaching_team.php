@@ -60,10 +60,12 @@ class teaching_team {
                     $userpicture->size = 100;
                     $pictureurl = $userpicture->get_url($PAGE);
 
-                    // Determine messaging URL: prefer satsmail (requires enrolment), fall back to core messaging.
-                    $hassatsmail = \core_component::get_component_directory('local_satsmail') !== null
+                    // Determine messaging URL: use satsmail if installed, enabled, and user is enrolled;
+                    // otherwise fall back to core messaging.
+                    $usesatsmail = \core_component::get_component_directory('local_satsmail') !== null
+                        && get_config('mod_syllabus', 'usesatsmail')
                         && is_enrolled($coursecontext);
-                    if ($hassatsmail) {
+                    if ($usesatsmail) {
                         $messageurl = (new \moodle_url('/local/satsmail/create_draft.php', [
                             'c' => $courseid,
                             'to' => $user->id,
