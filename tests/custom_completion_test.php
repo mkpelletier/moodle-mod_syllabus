@@ -33,7 +33,7 @@ defined('MOODLE_INTERNAL') || die();
  * Tests for custom_completion class.
  */
 #[CoversClass(custom_completion::class)]
-class custom_completion_test extends \advanced_testcase {
+final class custom_completion_test extends \advanced_testcase {
     /**
      * Test get_defined_custom_rules returns expected rules.
      */

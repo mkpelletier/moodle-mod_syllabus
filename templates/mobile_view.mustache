@@ -18,6 +18,24 @@
     @template mod_syllabus/mobile_view
 
     Mobile app view template for the syllabus module.
+
+    Context variables required for this template:
+    * syllabus - The syllabus record (id, intro).
+    * cmid - The course module ID.
+    * completionacknowledge - Whether acknowledgement is required.
+    * acknowledged - Whether the current user has acknowledged.
+    * sections - Array of section objects.
+
+    Example context (json):
+    {
+        "syllabus": {"id": 1, "intro": "<p>Course syllabus.</p>"},
+        "cmid": 42,
+        "completionacknowledge": true,
+        "acknowledged": false,
+        "sections": [
+            {"title": "Introduction", "content": "<p>Welcome to the course.</p>"}
+        ]
+    }
 }}
 
 <div>

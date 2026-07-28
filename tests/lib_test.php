@@ -40,7 +40,7 @@ require_once($CFG->dirroot . '/mod/syllabus/lib.php');
 #[CoversFunction('syllabus_delete_instance')]
 #[CoversFunction('syllabus_get_completion_state')]
 #[CoversFunction('syllabus_get_coursemodule_info')]
-class lib_test extends \advanced_testcase {
+final class lib_test extends \advanced_testcase {
     /**
      * Test syllabus_supports returns correct values.
      */

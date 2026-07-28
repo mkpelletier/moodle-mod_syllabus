@@ -24,8 +24,6 @@
 
 namespace mod_syllabus\local;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Manages revision history for syllabus sections (audit trail).
  */

@@ -184,21 +184,29 @@ const attachPickerEvents = (container, editorId) => {
             e.stopPropagation();
             const key = btn.dataset.templatekey;
 
-            // Check if editor has content and confirm replacement.
-            const confirmMsg = await getString('applytemplate_confirm', 'syllabus');
-            const hasContent = checkEditorHasContent(editorId);
-
-            if (hasContent && !window.confirm(confirmMsg)) {
-                return;
-            }
-
             // Find the template content.
             const templates = templatesCache?.templates || [];
             const template = templates.find(t => t.key === key);
-            if (template) {
+            if (!template) {
+                return;
+            }
+
+            const applyTemplate = () => {
                 setEditorContent(editorId, template.content);
                 container.innerHTML = '';
+            };
+
+            // Confirm before replacing content the editor already holds.
+            if (checkEditorHasContent(editorId)) {
+                const [title, confirmMsg] = await Promise.all([
+                    getString('applytemplate', 'syllabus'),
+                    getString('applytemplate_confirm', 'syllabus'),
+                ]);
+                Notification.saveCancel(title, confirmMsg, title, applyTemplate);
+                return;
             }
+
+            applyTemplate();
         });
     });
 };

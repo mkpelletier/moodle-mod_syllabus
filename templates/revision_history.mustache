@@ -26,6 +26,39 @@
     * sectionoptions - Array of section filter options.
     * viewurl - URL back to the syllabus view.
     * baseurl - Base URL for filtering.
+
+    Example context (json):
+    {
+        "cmid": 42,
+        "viewurl": "https://example.com/mod/syllabus/view.php?id=42",
+        "baseurl": "https://example.com/mod/syllabus/history.php?id=42",
+        "hassectionoptions": true,
+        "sectionoptions": [
+            {"id": 1, "title": "Introduction", "selected": true}
+        ],
+        "hasrevisions": true,
+        "revisions": [
+            {
+                "id": 1,
+                "actionlabel": "Updated",
+                "badgeclass": "bg-info",
+                "userfullname": "Jane Doe",
+                "timecreated": "8 March 2026, 10:15 AM",
+                "sectiontitle": "Introduction",
+                "fieldlabel": "Content",
+                "iscontentchange": true,
+                "hasoldvalue": true,
+                "oldvalue": "<p>Previous text.</p>",
+                "hasnewvalue": true,
+                "newvalue": "<p>Updated text.</p>"
+            }
+        ],
+        "haspagination": true,
+        "pages": [
+            {"pagenumber": 1, "url": "https://example.com/mod/syllabus/history.php?id=42&page=0", "iscurrent": true}
+        ],
+        "totalcount": 1
+    }
 }}
 
 <div class="mod-syllabus-revision-history" data-cmid="{{cmid}}">

@@ -24,8 +24,6 @@
 
 namespace mod_syllabus\local;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Formats bibliography entries according to citation styles.
  */
@@ -445,7 +443,7 @@ class citation_formatter {
         if (count($parts) === 2) {
             return $parts[0] . ', and ' . $parts[1];
         }
-        // MLA: for 3+ authors, use first author + "et al."
+        // MLA: for 3+ authors, use the first author followed by "et al".
         return $parts[0] . ', et al';
     }
 

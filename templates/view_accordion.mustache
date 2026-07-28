@@ -18,6 +18,32 @@
     @template mod_syllabus/view_accordion
 
     Accordion-style display for syllabus sections.
+
+    Context variables required for this template:
+    * syllabusid - The syllabus instance ID.
+    * sections - Array of section objects.
+
+    Example context (json):
+    {
+        "syllabusid": 1,
+        "sections": [
+            {
+                "id": 1,
+                "title": "Introduction",
+                "content": "<p>Welcome to the course.</p>",
+                "sectiontype": "introduction",
+                "visible": true,
+                "active": true,
+                "isteachingteam": false,
+                "isoutcomes": false,
+                "isassessments": false,
+                "hascoibadges": true,
+                "coibadges": [
+                    {"presence": "teaching", "presenceshort": "T", "presencename": "Teaching presence"}
+                ]
+            }
+        ]
+    }
 }}
 
 <div class="accordion mod-syllabus-accordion" id="syllabus-accordion-{{syllabusid}}">

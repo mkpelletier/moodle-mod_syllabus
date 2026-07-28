@@ -24,8 +24,6 @@
 
 namespace mod_syllabus\local;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Manages pre-built section content templates with Bloom's scaffolding.
  */

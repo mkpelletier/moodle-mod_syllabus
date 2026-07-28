@@ -24,8 +24,6 @@
 
 namespace mod_syllabus\local;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Manages outcome items, assessment items, and alignment mappings.
  */

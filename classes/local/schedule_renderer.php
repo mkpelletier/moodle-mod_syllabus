@@ -28,8 +28,6 @@
 
 namespace mod_syllabus\local;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Renders the course schedule section using mod_courseschedule components.
  */

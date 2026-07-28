@@ -137,7 +137,7 @@ const createFloatingTab = (name) => {
     // Standalone: append to body. CSS handles positioning below the drawer toggle.
     document.body.appendChild(tab);
 
-    // format_simple's container may appear after our init; watch for it.
+    // The format_simple container may appear after our init; watch for it.
     const observer = new MutationObserver(() => {
         if (appendToContainer()) {
             observer.disconnect();
@@ -272,9 +272,8 @@ const loadContent = async(cmId) => {
     } catch (err) {
         Notification.exception(err);
         const body = panel.querySelector('.mod-syllabus-sidebar-body');
-        getString('errornosyllabus', 'syllabus').then((str) => {
-            body.innerHTML = '<div class="alert alert-danger m-3">' + escapeHtml(str) + '</div>';
-        });
+        const message = await getString('errornosyllabus', 'syllabus');
+        body.innerHTML = '<div class="alert alert-danger m-3">' + escapeHtml(message) + '</div>';
     }
 };
 

@@ -19,6 +19,19 @@
 
     Bloom's taxonomy verb reference for outcomes sections.
     Displayed as an expandable helper for course designers.
+
+    Context variables required for this template:
+    * canedit - Whether the user can edit the syllabus.
+    * bloomlevels - Array of Bloom taxonomy levels with their verbs.
+
+    Example context (json):
+    {
+        "canedit": true,
+        "bloomlevels": [
+            {"level": "remember", "name": "Remember", "verbs": "define, list, recall, name"},
+            {"level": "understand", "name": "Understand", "verbs": "explain, summarise, classify"}
+        ]
+    }
 }}
 
 {{#canedit}}

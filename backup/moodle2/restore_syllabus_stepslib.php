@@ -76,7 +76,10 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
             );
         }
 
-        return $paths;
+        // Must go through prepare_activity_structure() so the '/activity' path element is
+        // registered. Its handler records the old module contextid and the context mapping
+        // that add_related_files() relies on in after_execute().
+        return $this->prepare_activity_structure($paths);
     }
 
     /**
@@ -143,14 +146,14 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
         $data = (object) $data;
         $data->syllabusid = $this->get_new_parentid('syllabus');
 
-        // Map the section ID if it exists.
+        // Map the section ID if it exists. Null it rather than keeping the source id,
+        // which would point at a section belonging to another syllabus.
         if (!empty($data->sectionid)) {
-            $newsectionid = $this->get_mappingid('syllabus_section', $data->sectionid);
-            $data->sectionid = $newsectionid ?: $data->sectionid;
+            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: null;
         }
 
-        // Map the user ID.
-        $data->userid = $this->get_mappingid('user', $data->userid) ?: $data->userid;
+        // Map the user ID. Unmappable users (restore without user data) become 0.
+        $data->userid = $this->get_mappingid('user', $data->userid) ?: 0;
 
         $DB->insert_record('syllabus_revisions', $data);
     }
@@ -165,9 +168,7 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
 
         $data = (object) $data;
         $data->syllabusid = $this->get_new_parentid('syllabus');
-        if (!empty($data->sectionid)) {
-            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
-        }
+        $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: 0;
 
         $DB->insert_record('syllabus_material_items', $data);
     }
@@ -182,9 +183,7 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
 
         $data = (object) $data;
         $data->syllabusid = $this->get_new_parentid('syllabus');
-        if (!empty($data->sectionid)) {
-            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
-        }
+        $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: 0;
 
         $DB->insert_record('syllabus_coi_tags', $data);
     }
@@ -199,9 +198,7 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
 
         $data = (object) $data;
         $data->syllabusid = $this->get_new_parentid('syllabus');
-        if (!empty($data->sectionid)) {
-            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
-        }
+        $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: 0;
 
         $DB->insert_record('syllabus_bib_entries', $data);
     }
@@ -217,9 +214,7 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
         $data = (object) $data;
         $oldid = $data->id;
         $data->syllabusid = $this->get_new_parentid('syllabus');
-        if (!empty($data->sectionid)) {
-            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
-        }
+        $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: 0;
 
         $newitemid = $DB->insert_record('syllabus_outcome_items', $data);
         $this->set_mapping('syllabus_outcome_item', $oldid, $newitemid);
@@ -236,9 +231,7 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
         $data = (object) $data;
         $oldid = $data->id;
         $data->syllabusid = $this->get_new_parentid('syllabus');
-        if (!empty($data->sectionid)) {
-            $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: $data->sectionid;
-        }
+        $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: 0;
 
         $newitemid = $DB->insert_record('syllabus_assessment_items', $data);
         $this->set_mapping('syllabus_assessment_item', $oldid, $newitemid);
@@ -254,8 +247,16 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
 
         $data = (object) $data;
         $data->syllabusid = $this->get_new_parentid('syllabus');
-        $data->outcomeid = $this->get_mappingid('syllabus_outcome_item', $data->outcomeid) ?: $data->outcomeid;
-        $data->assessmentid = $this->get_mappingid('syllabus_assessment_item', $data->assessmentid) ?: $data->assessmentid;
+        $outcomeid = $this->get_mappingid('syllabus_outcome_item', $data->outcomeid);
+        $assessmentid = $this->get_mappingid('syllabus_assessment_item', $data->assessmentid);
+
+        // Both ends must resolve, otherwise the pairing would point at another syllabus' rows.
+        if (!$outcomeid || !$assessmentid) {
+            return;
+        }
+
+        $data->outcomeid = $outcomeid;
+        $data->assessmentid = $assessmentid;
 
         $DB->insert_record('syllabus_alignment', $data);
     }

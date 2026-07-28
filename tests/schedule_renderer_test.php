@@ -33,7 +33,7 @@ defined('MOODLE_INTERNAL') || die();
  * Tests for schedule_renderer class.
  */
 #[CoversClass(schedule_renderer::class)]
-class schedule_renderer_test extends \advanced_testcase {
+final class schedule_renderer_test extends \advanced_testcase {
     /**
      * Test valid themes constant contains expected values.
      */

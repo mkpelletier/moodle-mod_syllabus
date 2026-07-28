@@ -33,7 +33,7 @@ defined('MOODLE_INTERNAL') || die();
  * Tests for section_manager class.
  */
 #[CoversClass(section_manager::class)]
-class section_manager_test extends \advanced_testcase {
+final class section_manager_test extends \advanced_testcase {
     /**
      * Helper to create a syllabus instance and return its ID.
      *

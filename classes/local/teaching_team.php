@@ -24,8 +24,6 @@
 
 namespace mod_syllabus\local;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Retrieves teaching team data from course enrolments.
  */

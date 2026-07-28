@@ -22,6 +22,20 @@
     Context variables required for this template:
     * hasteachingteam - Boolean whether there are team members.
     * teachingteam - Array of team member objects.
+
+    Example context (json):
+    {
+        "hasteachingteam": true,
+        "teachingteam": [
+            {
+                "fullname": "Jane Doe",
+                "rolename": "Lecturer",
+                "pictureurl": "https://example.com/pix/u/f1.png",
+                "profileurl": "https://example.com/user/profile.php?id=2",
+                "messageurl": "https://example.com/message/index.php?id=2"
+            }
+        ]
+    }
 }}
 
 {{#hasteachingteam}}

@@ -23,6 +23,20 @@
     * templates - Array of template objects with key, name, description, content.
     * hastemplates - Whether templates are available.
     * sectionid - The section ID being edited.
+
+    Example context (json):
+    {
+        "sectionid": 1,
+        "hastemplates": true,
+        "templates": [
+            {
+                "key": "introduction_standard",
+                "name": "Standard introduction",
+                "description": "A general purpose introduction section.",
+                "content": "<p>Course overview.</p>"
+            }
+        ]
+    }
 }}
 
 <div class="mod-syllabus-template-picker card mb-3" id="template-picker-{{sectionid}}">
