@@ -26,10 +26,11 @@
  */
 
 import Ajax from 'core/ajax';
-import ModalFactory from 'core/modal_factory';
+import Modal from 'core/modal';
 import Notification from 'core/notification';
 import {getString} from 'core/str';
 import {applyToggle, isDark} from 'mod_syllabus/darkmode';
+import {init as initEditLink} from 'mod_syllabus/edit_link';
 
 /**
  * Initialise the course page modal for a syllabus instance.
@@ -38,6 +39,7 @@ import {applyToggle, isDark} from 'mod_syllabus/darkmode';
  * @param {number} syllabusId The syllabus instance ID.
  */
 export const init = (cmId, syllabusId) => {
+    initEditLink();
     // Find the activity link on the course page.
     const cmElement = document.getElementById(`module-${cmId}`);
     if (!cmElement) {
@@ -75,11 +77,12 @@ const openModal = async(cmId, syllabusId, fallbackTitle) => {
         // Build the modal body HTML.
         const bodyHtml = buildModalBody(data);
 
-        // Create and show modal.
-        const modal = await ModalFactory.create({
+        // Create and show modal. core/modal_factory was removed in Moodle 5.1; Modal.create exists since 4.3.
+        const modal = await Modal.create({
             title: data.name || fallbackTitle,
             body: bodyHtml,
             large: true,
+            removeOnClose: true,
         });
 
         modal.getRoot().addClass('mod-syllabus-modal');
@@ -143,7 +146,7 @@ const buildModalBody = (data) => {
     data.sections.forEach((section, index) => {
         const active = index === 0 ? 'show active' : '';
         html += `<div class="tab-pane fade ${active}" id="modal-section-${section.id}" `;
-        html += `role="tabpanel" data-sectiontype="${section.sectiontype}">`;
+        html += `role="tabpanel" data-sectionid="${section.id}" data-sectiontype="${section.sectiontype}">`;
         html += `<div class="mod-syllabus-section-content">${section.content}</div>`;
         html += `</div>`;
     });
@@ -171,7 +174,8 @@ const buildModalBody = (data) => {
 
     // Edit link.
     if (data.canedit) {
-        html += `<div class="mt-3"><a href="${data.editurl}" class="btn btn-outline-primary btn-sm">`;
+        html += `<div class="mt-3"><a href="${data.editurl}" class="btn btn-outline-primary btn-sm" `;
+        html += `data-action="mod-syllabus-edit-section">`;
         html += `<i class="fa fa-pencil"></i> `;
         html += `<span class="modal-edit-label"></span></a></div>`;
     }

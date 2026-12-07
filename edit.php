@@ -124,6 +124,8 @@ $sectionform = new \mod_syllabus\form\section_form(null, [
     'bib_count' => $bibcount,
     'outcome_count' => $outcomecount,
     'assessment_count' => $assessmentcount,
+    'outcome_options' => $sectiontype === 'assessments'
+        ? \mod_syllabus\local\alignment_manager::outcome_options($syllabus->id) : [],
 ]);
 
 if ($sectionform->is_cancelled()) {
@@ -220,6 +222,7 @@ if ($sectionform->is_cancelled()) {
         $repeats = $data->outcome_repeats ?? 0;
         for ($i = 0; $i < $repeats; $i++) {
             $outcomes[] = [
+                'id' => $data->outcome_id[$i] ?? 0,
                 'shortname' => $data->outcome_shortname[$i] ?? '',
                 'description' => $data->outcome_description[$i] ?? '',
                 'bloomlevel' => $data->outcome_bloomlevel[$i] ?? '',
@@ -232,11 +235,19 @@ if ($sectionform->is_cancelled()) {
         $assessments = [];
         $repeats = $data->assessment_repeats ?? 0;
         for ($i = 0; $i < $repeats; $i++) {
-            $assessments[] = [
+            $assessment = [
+                'id' => $data->assessment_id[$i] ?? 0,
                 'shortname' => $data->assessment_shortname[$i] ?? '',
-                'description' => $data->assessment_description[$i] ?? '',
+                'assessmenttype' => $data->assessment_type[$i] ?? '',
+                'description' => $data->assessment_description[$i]['text'] ?? '',
+                'descriptionformat' => $data->assessment_description[$i]['format'] ?? FORMAT_HTML,
                 'weight' => $data->assessment_weight[$i] ?? 0,
             ];
+            // Only when the form offered the outcomes picker; otherwise existing links are left alone.
+            if (!empty(\mod_syllabus\local\alignment_manager::outcome_options($syllabus->id))) {
+                $assessment['outcomeids'] = $data->assessment_outcomes[$i] ?? [];
+            }
+            $assessments[] = $assessment;
         }
         \mod_syllabus\local\alignment_manager::save_assessments_from_form($syllabus->id, $savesectionid, $assessments);
     }
@@ -248,6 +259,8 @@ if ($sectionform->is_cancelled()) {
         $syllabus->showclosedates = !empty($data->showclosedates) ? 1 : 0;
         $syllabus->showopendates = !empty($data->showopendates) ? 1 : 0;
         $syllabus->showtimeline = !empty($data->showtimeline) ? 1 : 0;
+        $syllabus->groupaware = !empty($data->groupaware) ? 1 : 0;
+        $syllabus->showpending = !empty($data->showpending) ? 1 : 0;
         $syllabus->timemodified = time();
         $DB->update_record('syllabus', $syllabus);
     }
@@ -316,15 +329,23 @@ if ($sectionid) {
     } else if ($sectiontype === 'outcomes') {
         $items = array_values(\mod_syllabus\local\alignment_manager::get_section_outcomes($sectionid));
         foreach ($items as $i => $item) {
+            $formdata['outcome_id'][$i] = $item->id;
             $formdata['outcome_shortname'][$i] = $item->shortname;
             $formdata['outcome_description'][$i] = $item->description ?? '';
             $formdata['outcome_bloomlevel'][$i] = $item->bloomlevel ?? '';
         }
     } else if ($sectiontype === 'assessments') {
         $items = array_values(\mod_syllabus\local\alignment_manager::get_section_assessments($sectionid));
+        $linked = \mod_syllabus\local\alignment_manager::get_section_assessment_outcomeids($sectionid);
         foreach ($items as $i => $item) {
+            $formdata['assessment_id'][$i] = $item->id;
+            $formdata['assessment_outcomes'][$i] = $linked[$item->id] ?? [];
             $formdata['assessment_shortname'][$i] = $item->shortname;
-            $formdata['assessment_description'][$i] = $item->description ?? '';
+            $formdata['assessment_type'][$i] = $item->assessmenttype ?? '';
+            $formdata['assessment_description'][$i] = [
+                'text' => $item->description ?? '',
+                'format' => $item->descriptionformat ?? FORMAT_HTML,
+            ];
             $formdata['assessment_weight'][$i] = $item->weight ?? 0;
         }
     } else if ($sectiontype === 'schedule') {
@@ -334,6 +355,8 @@ if ($sectionid) {
         $formdata['showclosedates'] = $syllabus->showclosedates ?? 0;
         $formdata['showopendates'] = $syllabus->showopendates ?? 0;
         $formdata['showtimeline'] = $syllabus->showtimeline ?? 0;
+        $formdata['groupaware'] = $syllabus->groupaware ?? 1;
+        $formdata['showpending'] = $syllabus->showpending ?? 1;
     }
 
     $sectionform->set_data($formdata);

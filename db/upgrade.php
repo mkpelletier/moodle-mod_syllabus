@@ -310,5 +310,73 @@ function xmldb_syllabus_upgrade(int $oldversion): bool {
         upgrade_mod_savepoint(true, 2026031400, 'syllabus');
     }
 
+    if ($oldversion < 2026120700) {
+        // The course schedule is now built by this plugin, with group filtering and personal
+        // calendar feed URLs. Both filter settings are on for existing syllabi, matching what
+        // mod_courseschedule's builder did for them before.
+        $table = new xmldb_table('syllabus');
+
+        $field = new xmldb_field('groupaware', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1', 'showtimeline');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        $field = new xmldb_field('showpending', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1', 'groupaware');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        $field = new xmldb_field('feedsecret', XMLDB_TYPE_CHAR, '64', null, null, null, null, 'showpending');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        $field = new xmldb_field('feedtokenversion', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '1', 'feedsecret');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        // Generated inline: the plugin's classes are not guaranteed to autoload mid-upgrade.
+        $ids = $DB->get_fieldset_select('syllabus', 'id', 'feedsecret IS NULL');
+        foreach ($ids as $id) {
+            $DB->set_field('syllabus', 'feedsecret', bin2hex(random_bytes(32)), ['id' => $id]);
+        }
+
+        upgrade_mod_savepoint(true, 2026120700, 'syllabus');
+    }
+
+    if ($oldversion < 2026120701) {
+        // Assessment descriptions move from plain text to the HTML editor.
+        $table = new xmldb_table('syllabus_assessment_items');
+        $field = new xmldb_field('descriptionformat', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1', 'description');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+
+            // Every existing description is plain text: keep its line breaks and escape it, as it was shown before.
+            $rs = $DB->get_recordset_select('syllabus_assessment_items', 'description IS NOT NULL', null, '', 'id, description');
+            foreach ($rs as $item) {
+                if (trim($item->description) === '') {
+                    continue;
+                }
+                $html = '<p>' . nl2br(htmlspecialchars($item->description, ENT_QUOTES, 'UTF-8')) . '</p>';
+                $DB->set_field('syllabus_assessment_items', 'description', $html, ['id' => $item->id]);
+            }
+            $rs->close();
+        }
+
+        upgrade_mod_savepoint(true, 2026120701, 'syllabus');
+    }
+
+    if ($oldversion < 2026120702) {
+        // Each assessment can say what kind it is: quiz, forum, assignment and so on.
+        $table = new xmldb_table('syllabus_assessment_items');
+        $field = new xmldb_field('assessmenttype', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, '', 'descriptionformat');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        upgrade_mod_savepoint(true, 2026120702, 'syllabus');
+    }
+
     return true;
 }

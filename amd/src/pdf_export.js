@@ -130,8 +130,109 @@ const exportPdf = (syllabusId) => {
                     max-width: 100%;
                 }
                 .mod-syllabus-bloom-picker,
-                .mod-syllabus-completion-badge {
+                .mod-syllabus-completion-badge,
+                .mod-syllabus-matrix-edithint,
+                .mod-syllabus-assessment-warning,
+                .mod-syllabus-assessment-icon,
+                .mod-syllabus-assessment-outcomes summary .mod-syllabus-assessment-outcome-badge,
+                .d-print-none {
                     display: none;
+                }
+                .visually-hidden,
+                .sr-only,
+                .mod-syllabus-assessment-sr {
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    margin: -1px;
+                    overflow: hidden;
+                    clip: rect(0, 0, 0, 0);
+                    white-space: nowrap;
+                }
+                .mod-syllabus-assessment-summary {
+                    margin: 0 0 0.75rem;
+                    color: #555;
+                }
+                .mod-syllabus-assessment-summary-sep {
+                    margin: 0 0.4rem;
+                }
+                .mod-syllabus-assessment-list,
+                .mod-syllabus-assessment-outcome-list {
+                    list-style: none;
+                    padding: 0;
+                    margin: 0;
+                }
+                .mod-syllabus-assessment-item {
+                    border: 1px solid #ccc;
+                    border-radius: 6px;
+                    padding: 0.75rem 1rem;
+                    margin-bottom: 0.75rem;
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+                }
+                .mod-syllabus-assessment-head {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                }
+                .mod-syllabus-assessment-title {
+                    flex: 1;
+                }
+                .mod-syllabus-assessment-name {
+                    margin: 0;
+                    font-size: 1.05rem;
+                }
+                .mod-syllabus-assessment-type,
+                .mod-syllabus-assessment-noweight {
+                    margin: 0;
+                    font-size: 0.85rem;
+                    color: #555;
+                }
+                .mod-syllabus-assessment-weight {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                }
+                .mod-syllabus-assessment-donut {
+                    width: 2.25rem;
+                    height: 2.25rem;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+                .mod-syllabus-assessment-donut-track {
+                    stroke: #eee;
+                }
+                .mod-syllabus-assessment-donut-slice {
+                    stroke: #bbb;
+                }
+                .mod-syllabus-assessment-donut-own {
+                    stroke: #333;
+                }
+                .mod-syllabus-assessment-weight-value {
+                    font-weight: bold;
+                }
+                .mod-syllabus-assessment-description,
+                .mod-syllabus-assessment-outcomes {
+                    margin-top: 0.5rem;
+                }
+                .mod-syllabus-assessment-outcomes {
+                    font-size: 0.9rem;
+                }
+                .mod-syllabus-assessment-outcomes summary {
+                    list-style: none;
+                    font-weight: bold;
+                }
+                .mod-syllabus-assessment-outcomes summary::-webkit-details-marker {
+                    display: none;
+                }
+                .mod-syllabus-assessment-outcome-badge {
+                    display: inline-block;
+                    margin-right: 0.35rem;
+                    padding: 0 0.45rem;
+                    border: 1px solid #999;
+                    border-radius: 1rem;
+                    font-size: 0.8rem;
+                    font-weight: bold;
                 }
                 @media print {
                     body { padding: 0; }
@@ -145,6 +246,10 @@ const exportPdf = (syllabusId) => {
         </html>
     `);
     printWindow.document.close();
+    // Collapsible details, such as the outcomes an assessment measures, are printed open.
+    printWindow.document.querySelectorAll('details').forEach((details) => {
+        details.open = true;
+    });
     printWindow.focus();
     printWindow.print();
 };

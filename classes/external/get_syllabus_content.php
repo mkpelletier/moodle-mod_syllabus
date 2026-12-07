@@ -85,17 +85,8 @@ class get_syllabus_content extends external_api {
 
             // For schedule sections, generate content from course events.
             if ($section->sectiontype === 'schedule') {
-                $scheduletheme = $syllabus->scheduletheme ?? 'classic';
-                $scheduleoptions = [
-                    'showduedates' => !empty($syllabus->showduedates ?? 1),
-                    'showclosedates' => !empty($syllabus->showclosedates ?? 0),
-                    'showopendates' => !empty($syllabus->showopendates ?? 0),
-                    'showtimeline' => !empty($syllabus->showtimeline ?? 0),
-                ];
                 $content .= \mod_syllabus\local\schedule_renderer::render_html(
-                    $cm->course,
-                    $scheduletheme,
-                    $scheduleoptions,
+                    $syllabus,
                     (int) $cm->id
                 );
             }
@@ -110,6 +101,10 @@ class get_syllabus_content extends external_api {
             }
             if ($section->sectiontype === 'outcomes') {
                 $content .= \mod_syllabus\local\alignment_manager::render_html($syllabus->id);
+            }
+            if ($section->sectiontype === 'assessments') {
+                // The assessment table leads the section; the teacher's text follows as detail.
+                $content = \mod_syllabus\local\alignment_manager::render_assessments_html($section->id, $context) . $content;
             }
 
             $sectionsdata[] = [

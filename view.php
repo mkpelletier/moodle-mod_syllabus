@@ -69,6 +69,11 @@ $PAGE->set_activity_record($syllabus);
 $output = $PAGE->get_renderer('mod_syllabus');
 $viewpage = new \mod_syllabus\output\view_page($syllabus, $cm, $course, $context);
 
+// Editors can link outcomes and assessments directly in the alignment matrix.
+if (has_capability('mod/syllabus:edit', $context)) {
+    $PAGE->requires->js_call_amd('mod_syllabus/alignment_matrix', 'init', [$cm->id]);
+}
+
 echo $output->header();
 echo $output->render($viewpage);
 echo $output->footer();

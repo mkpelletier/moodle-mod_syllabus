@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_syllabus';
-$plugin->version = 2026072801;
+$plugin->version = 2026120702;
 $plugin->requires = 2024100700; // Moodle 5.0.
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '0.8.3';
+$plugin->release = '1.0.0';

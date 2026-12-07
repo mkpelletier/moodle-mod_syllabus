@@ -1,0 +1,156 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_syllabus/assessment_items
+
+    The assessment items of an Assessments section, shown above the teacher's own text.
+
+    Each item is a block with its type, its weight and the outcomes it assesses. The weight is given as text and as a
+    small donut that stands for the whole course: every weighted item's slice, with this item's own slice picked out.
+    The donut is decorative; the text carries the weight.
+    The markup must also read well in the PDF export, which keeps only its own small stylesheet.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * none
+
+    Context variables required for this template:
+    * counttext - How many assessments there are, as text.
+    * hasweights - Whether any item has a weight.
+    * totaltext - The total weight, as text.
+    * showweightwarning - Whether to show the editors' note that the weights do not total 100%.
+    * weightwarning - The text of that note.
+    * items - The assessment items, each with:
+        * id - The item ID.
+        * name - The item's short name (plain text).
+        * typename - The type's display name, or an empty string.
+        * typeicon - HTML of the type icon (decorative).
+        * description - The formatted description HTML.
+        * hasweight - Whether the item has a weight.
+        * weighttext - The weight, as text such as "30%".
+        * segments - The donut's slices, one per weighted item, each with dasharray, dashoffset (SVG stroke values
+          for a circle of circumference 100) and own (whether it is this item's slice).
+        * hasoutcomes - Whether the item is linked to any outcome.
+        * outcomes - The linked outcomes, each with shortname, description and hasdescription.
+
+    Example context (json):
+    {
+        "counttext": "2 assessments",
+        "hasweights": true,
+        "totaltext": "Total weight: 90%",
+        "showweightwarning": true,
+        "weightwarning": "The weights add up to 90%, not 100%. Edit this section to change them. Only people who can edit the syllabus see this note.",
+        "items": [
+            {
+                "id": 1,
+                "name": "Essay",
+                "typename": "Assignment",
+                "typeicon": "",
+                "description": "<p>Write a 2,500-word essay.</p>",
+                "hasweight": true,
+                "weighttext": "60%",
+                "segments": [
+                    {"dasharray": "59.2 40.8", "dashoffset": "24.6", "own": true},
+                    {"dasharray": "29.2 70.8", "dashoffset": "-35.4", "own": false}
+                ],
+                "hasoutcomes": true,
+                "outcomes": [
+                    {"shortname": "LO1", "description": "Explain the main approaches.", "hasdescription": true}
+                ]
+            },
+            {
+                "id": 2,
+                "name": "Participation",
+                "typename": "",
+                "typeicon": "",
+                "description": "<p>Take part in the forums.</p>",
+                "hasweight": false,
+                "weighttext": "0%",
+                "segments": [
+                    {"dasharray": "59.2 40.8", "dashoffset": "24.6", "own": false},
+                    {"dasharray": "29.2 70.8", "dashoffset": "-35.4", "own": false}
+                ],
+                "hasoutcomes": false,
+                "outcomes": []
+            }
+        ]
+    }
+}}
+<div class="mod-syllabus-assessment-items mb-4">
+    <p class="mod-syllabus-assessment-summary">
+        <span>{{counttext}}</span>
+        {{#hasweights}}
+        <span class="mod-syllabus-assessment-summary-sep" aria-hidden="true">&middot;</span>
+        <span class="mod-syllabus-assessment-summary-total">{{totaltext}}</span>
+        {{/hasweights}}
+    </p>
+    {{#showweightwarning}}
+    <div class="alert alert-warning mod-syllabus-assessment-warning d-flex align-items-start gap-2 py-2 px-3 small d-print-none">
+        {{#pix}}i/warning, core{{/pix}}
+        <span>{{weightwarning}}</span>
+    </div>
+    {{/showweightwarning}}
+    <ol class="mod-syllabus-assessment-list list-unstyled m-0">
+        {{#items}}
+        <li class="mod-syllabus-assessment-item" data-assessmentid="{{id}}">
+            <div class="mod-syllabus-assessment-head">
+                <span class="mod-syllabus-assessment-icon" aria-hidden="true">{{{typeicon}}}</span>
+                <div class="mod-syllabus-assessment-title">
+                    <h3 class="mod-syllabus-assessment-name">{{name}}</h3>
+                    {{#typename}}
+                    <p class="mod-syllabus-assessment-type">{{typename}}</p>
+                    {{/typename}}
+                </div>
+                {{#hasweights}}
+                <div class="mod-syllabus-assessment-weight">
+                    {{#hasweight}}
+                    <svg class="mod-syllabus-assessment-donut" viewBox="0 0 42 42" width="40" height="40" aria-hidden="true" focusable="false">
+                        <circle class="mod-syllabus-assessment-donut-track" cx="21" cy="21" r="15.9155" fill="none" stroke="#e9ecef" stroke-width="7"></circle>
+                        {{#segments}}
+                        <circle class="mod-syllabus-assessment-donut-slice{{#own}} mod-syllabus-assessment-donut-own{{/own}}" cx="21" cy="21" r="15.9155" fill="none" stroke="{{#own}}#0f6cbf{{/own}}{{^own}}#c3cad2{{/own}}" stroke-width="7" stroke-dasharray="{{dasharray}}" stroke-dashoffset="{{dashoffset}}"></circle>
+                        {{/segments}}
+                    </svg>
+                    <span class="mod-syllabus-assessment-weight-value"><span class="mod-syllabus-assessment-sr">{{#str}}assessmentweightlabel, mod_syllabus{{/str}} </span>{{weighttext}}</span>
+                    {{/hasweight}}
+                    {{^hasweight}}
+                    <span class="mod-syllabus-assessment-noweight">{{#str}}assessmentnoweight, mod_syllabus{{/str}}</span>
+                    {{/hasweight}}
+                </div>
+                {{/hasweights}}
+            </div>
+            <div class="mod-syllabus-assessment-description">{{{description}}}</div>
+            {{#hasoutcomes}}
+            <details class="mod-syllabus-assessment-outcomes">
+                <summary>
+                    <span class="mod-syllabus-assessment-outcomes-label">{{#str}}assessmentoutcomes, mod_syllabus{{/str}}</span>
+                    {{#outcomes}}
+                    <span class="mod-syllabus-assessment-outcome-badge">{{shortname}}</span>
+                    {{/outcomes}}
+                </summary>
+                <ul class="mod-syllabus-assessment-outcome-list">
+                    {{#outcomes}}
+                    <li><span class="mod-syllabus-assessment-outcome-badge">{{shortname}}</span>{{#hasdescription}} <span class="mod-syllabus-assessment-outcome-text">{{description}}</span>{{/hasdescription}}</li>
+                    {{/outcomes}}
+                </ul>
+            </details>
+            {{/hasoutcomes}}
+        </li>
+        {{/items}}
+    </ol>
+</div>

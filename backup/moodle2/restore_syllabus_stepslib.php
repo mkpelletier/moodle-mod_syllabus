@@ -95,6 +95,18 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
         $data->timecreated = $this->apply_date_offset($data->timecreated);
         $data->timemodified = $this->apply_date_offset($data->timemodified);
 
+        // Backups from before the schedule filter settings existed.
+        foreach (['groupaware', 'showpending'] as $field) {
+            if (!isset($data->$field) || $data->$field === '') {
+                $data->$field = 1;
+            }
+        }
+
+        // The feed secret is a credential and is never backed up. Each restored copy gets its
+        // own, so feed URLs issued for the original do not work for the copy.
+        $data->feedsecret = \mod_syllabus\local\schedule_feed::generate_secret();
+        $data->feedtokenversion = 1;
+
         $newitemid = $DB->insert_record('syllabus', $data);
         $this->apply_activity_instance($newitemid);
     }
@@ -232,6 +244,13 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
         $oldid = $data->id;
         $data->syllabusid = $this->get_new_parentid('syllabus');
         $data->sectionid = $this->get_mappingid('syllabus_section', $data->sectionid) ?: 0;
+        if (!isset($data->descriptionformat)) {
+            // Backups from before 1.0.0 hold plain-text descriptions.
+            $data->description = \mod_syllabus\local\alignment_manager::plain_to_html($data->description ?? '');
+            $data->descriptionformat = FORMAT_HTML;
+        }
+        // Older backups have no type; an unknown one (from a newer version) is dropped.
+        $data->assessmenttype = \mod_syllabus\local\assessment_types::clean($data->assessmenttype ?? '');
 
         $newitemid = $DB->insert_record('syllabus_assessment_items', $data);
         $this->set_mapping('syllabus_assessment_item', $oldid, $newitemid);

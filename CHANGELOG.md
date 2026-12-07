@@ -7,6 +7,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases before 0.8.3 predate this changelog.
 
+## [1.0.0] - 2026-12-07
+
+### Changed
+
+- **The course schedule no longer depends on mod_courseschedule.** The syllabus now
+  builds, displays and exports the schedule with its own code, ported from
+  mod_courseschedule 2.5.1. Before, the schedule section showed a warning unless that
+  plugin was installed.
+- On the Assessments section's edit form, the list of assessments is headed
+  "Assessments" (it was "Add assessment"), and the Label field is wider.
+
+### Added
+
+- **Group-aware schedule.** Each student sees only the dates that are theirs: activities
+  restricted to a group or grouping they are not in are left out, as on the course page,
+  and group overrides, personal extensions and quizaccess_duedate dates replace the class
+  date for the students they apply to. Staff see every activity, labelled with the
+  restriction ("Restricted to: …" or "Not for: …").
+- Two settings on the schedule section, with site defaults:
+  "Filter by group access" and "Show unassigned students every option". Both are on by
+  default. Turn the second off where a group-restricted activity is only for some
+  students, for example an oral exam in place of the written one, so that other students
+  do not see it marked as an option.
+- **Personal calendar subscription.** Each student gets their own subscribe URL, filtered
+  for them, that calendar applications can poll without logging in. There is no shared
+  public URL.
+- **Link outcomes to assessments.** Each assessment on the Assessments section's edit form
+  has an "Outcomes assessed" field. Teachers can also select cells in the alignment matrix
+  on the Outcomes section. Before, nothing could set these links and every matrix cell
+  stayed empty. Students see the matrix read-only.
+- **Assessments are shown in their section.** The assessments defined on the Assessments
+  section appear at the top of it, above the section text, under a count and the total
+  weight. Each is shown as a block with its type, its weight (as a figure and a small
+  donut showing its share of the whole course), its description and the outcomes it
+  assesses. Teachers see a note when the weights do not add up to 100%; students do not.
+  Outcomes in a hidden Outcomes section are not shown to students. Before, assessments
+  only appeared as matrix column headers.
+- **Assessment descriptions use the text editor.** They can now carry formatting, lists
+  and links. Existing plain-text descriptions are converted on upgrade, keeping their line
+  breaks, and so are those restored from older backups. Images cannot be uploaded into
+  them.
+- **Assessment types.** Each assessment can say what kind it is: quiz, forum, assignment,
+  workshop, live session (BigBlueButton), lesson, interactive activity (H5P) or other. The
+  type is a label only, not a link to a course activity, so it carries over when the
+  syllabus is copied into another course.
+
+### Fixed
+
+- Saving the Outcomes or Assessments section no longer deletes and re-creates every item,
+  which silently removed all of their outcome–assessment links.
+- "Edit section" opens the section on screen instead of the list of sections, in every
+  display style and on the course page.
+- The modal display style works on Moodle 5.1 and later, where `core/modal_factory` no
+  longer exists.
+- The alignment web service now refuses an outcome or assessment from another syllabus.
+
+### Notes
+
+- New fields on `syllabus`: `groupaware`, `showpending`, `feedsecret`,
+  `feedtokenversion`. The upgrade sets both filter settings on for existing syllabi and
+  generates a feed secret for each. The secret is never backed up; a restored syllabus
+  gets a new one.
+- New fields on `syllabus_assessment_items`: `descriptionformat`, `assessmenttype`.
+- The schedule's CSS classes are renamed from `courseschedule-*` to
+  `syllabus-schedule-*`, so the two plugins no longer style each other.
+
 ## [0.8.3] - 2026-07-28
 
 Maturity raised from `MATURITY_BETA` to `MATURITY_STABLE`.

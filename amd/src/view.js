@@ -27,6 +27,7 @@ import {init as initAcknowledge} from 'mod_syllabus/acknowledge';
 import {init as initCards} from 'mod_syllabus/cards';
 import {init as initModal} from 'mod_syllabus/modal_view';
 import {init as initDarkmode} from 'mod_syllabus/darkmode';
+import {init as initEditLink} from 'mod_syllabus/edit_link';
 
 /**
  * Initialise the syllabus view.
@@ -36,6 +37,7 @@ import {init as initDarkmode} from 'mod_syllabus/darkmode';
  * @param {string} displayStyle The display style.
  */
 export const init = (syllabusId, cmId, displayStyle) => {
+    initEditLink();
     const container = document.getElementById(`mod-syllabus-${syllabusId}`);
     if (!container) {
         return;

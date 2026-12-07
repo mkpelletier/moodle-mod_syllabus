@@ -13,6 +13,7 @@ A Moodle activity module for designing, storing, and displaying course syllabi w
 - **Import/export**: Import sections from other syllabi within the same Moodle instance. PDF export for printing.
 - **Revision history**: Full audit trail of all syllabus changes for accreditation purposes.
 - **Completion tracking**: Require students to acknowledge the syllabus for activity completion.
+- **Course schedule**: A dated list of the course's due, open and close dates, built by this plugin alone. Each student sees only their own dates: group and grouping restrictions, group overrides, personal extensions and quizaccess_duedate dates are applied per student. Students can download the dates or subscribe with a personal calendar URL.
 - **Teaching team**: Automatically populated from course enrolments with profile cards.
 - **Dark mode**: Toggle dark/light theme in sidebar and modal display styles.
 - **Backup and restore**: Full support for Moodle backup/restore including all structured data.

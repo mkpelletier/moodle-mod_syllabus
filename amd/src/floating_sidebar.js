@@ -29,6 +29,7 @@ import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 import {getString} from 'core/str';
 import {applyToggle, isDark} from 'mod_syllabus/darkmode';
+import {init as initEditLink} from 'mod_syllabus/edit_link';
 
 /** @type {HTMLElement|null} The sidebar panel element. */
 let panel = null;
@@ -68,6 +69,7 @@ const SECTION_ICONS = {
  * @param {string} syllabusName The syllabus name.
  */
 export const init = (cmId, syllabusId, syllabusName) => {
+    initEditLink();
     // Prevent double-initialisation.
     if (document.getElementById('mod-syllabus-floating-tab')) {
         return;
@@ -353,7 +355,8 @@ const renderContent = (data, cmId) => {
 
     // Edit link.
     if (data.canedit) {
-        footerHtml += `<a href="${data.editurl}" class="btn btn-outline-primary btn-sm">`;
+        footerHtml += `<a href="${data.editurl}" class="btn btn-outline-primary btn-sm" `;
+        footerHtml += 'data-action="mod-syllabus-edit-section">';
         footerHtml += '<i class="fa fa-pencil"></i> <span class="sidebar-edit-label"></span></a>';
     }
 

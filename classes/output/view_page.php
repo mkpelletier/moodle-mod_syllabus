@@ -105,17 +105,8 @@ class view_page implements renderable, templatable {
             $sectiondata->isschedule = ($section->sectiontype === 'schedule');
 
             if ($sectiondata->isschedule) {
-                $scheduletheme = $this->syllabus->scheduletheme ?? 'classic';
-                $scheduleoptions = [
-                    'showduedates' => !empty($this->syllabus->showduedates ?? 1),
-                    'showclosedates' => !empty($this->syllabus->showclosedates ?? 0),
-                    'showopendates' => !empty($this->syllabus->showopendates ?? 0),
-                    'showtimeline' => !empty($this->syllabus->showtimeline ?? 0),
-                ];
                 $sectiondata->content .= \mod_syllabus\local\schedule_renderer::render_html(
-                    $this->course->id,
-                    $scheduletheme,
-                    $scheduleoptions,
+                    $this->syllabus,
                     (int) $this->cm->id
                 );
             }
@@ -141,7 +132,12 @@ class view_page implements renderable, templatable {
                 );
             }
             if ($sectiondata->isoutcomes) {
-                $sectiondata->content .= \mod_syllabus\local\alignment_manager::render_html($this->syllabus->id);
+                $sectiondata->content .= \mod_syllabus\local\alignment_manager::render_html($this->syllabus->id, $canedit);
+            }
+            if ($sectiondata->isassessments) {
+                // The assessment table leads the section; the teacher's text follows as detail.
+                $sectiondata->content = \mod_syllabus\local\alignment_manager::render_assessments_html($section->id, $this->context)
+                    . $sectiondata->content;
             }
 
             // CoI badges.

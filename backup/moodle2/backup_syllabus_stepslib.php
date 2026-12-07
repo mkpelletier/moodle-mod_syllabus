@@ -38,7 +38,7 @@ class backup_syllabus_activity_structure_step extends backup_activity_structure_
         $syllabus = new backup_nested_element('syllabus', ['id'], [
             'name', 'intro', 'introformat', 'displaystyle', 'tabstyle',
             'enabledarkmode', 'completionacknowledge', 'citationstyle', 'enablecoi', 'scheduletheme',
-            'showduedates', 'showclosedates', 'showopendates', 'showtimeline',
+            'showduedates', 'showclosedates', 'showopendates', 'showtimeline', 'groupaware', 'showpending',
             'timecreated', 'timemodified',
         ]);
 
@@ -85,7 +85,7 @@ class backup_syllabus_activity_structure_step extends backup_activity_structure_
 
         $assessmentitems = new backup_nested_element('assessment_items');
         $assessmentitem = new backup_nested_element('assessment_item', ['id'], [
-            'sectionid', 'shortname', 'description', 'weight',
+            'sectionid', 'shortname', 'description', 'descriptionformat', 'assessmenttype', 'weight',
             'sortorder', 'timecreated', 'timemodified',
         ]);
 

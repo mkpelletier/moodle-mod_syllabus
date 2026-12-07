@@ -89,6 +89,15 @@ class section_form extends \moodleform {
             $mform->addElement('advcheckbox', 'showtimeline', get_string('showtimeline', 'syllabus'));
             $mform->addHelpButton('showtimeline', 'showtimeline', 'syllabus');
             $mform->setDefault('showtimeline', 0);
+
+            $mform->addElement('advcheckbox', 'groupaware', get_string('schedule_groupaware', 'syllabus'));
+            $mform->addHelpButton('groupaware', 'schedule_groupaware', 'syllabus');
+            $mform->setDefault('groupaware', \mod_syllabus\local\schedule_renderer::default_groupaware());
+
+            $mform->addElement('advcheckbox', 'showpending', get_string('schedule_showpending', 'syllabus'));
+            $mform->addHelpButton('showpending', 'schedule_showpending', 'syllabus');
+            $mform->setDefault('showpending', \mod_syllabus\local\schedule_renderer::default_showpending());
+            $mform->hideIf('showpending', 'groupaware', 'notchecked');
         }
 
         if (!$isteachingteam && !$isschedule) {
@@ -249,6 +258,7 @@ class section_form extends \moodleform {
      */
     private function add_outcome_fields(\MoodleQuickForm $mform, array $customdata): void {
         $mform->addElement('header', 'outcomeheader', get_string('addoutcome', 'syllabus'));
+        $mform->addElement('static', 'outcomelinkhint', '', get_string('outcomelinkhint', 'syllabus'));
 
         $existingcount = $customdata['outcome_count'] ?? 1;
         $repeatcount = max($existingcount, 1);
@@ -264,6 +274,7 @@ class section_form extends \moodleform {
         $this->repeat_elements(
             [
                 $mform->createElement('html', '<hr class="mt-2 mb-2">'),
+                $mform->createElement('hidden', 'outcome_id', 0),
                 $mform->createElement('text', 'outcome_shortname', get_string('outcomeshortname', 'syllabus'), ['size' => '10']),
                 $mform->createElement(
                     'textarea',
@@ -275,6 +286,7 @@ class section_form extends \moodleform {
             ],
             $repeatcount,
             [
+                'outcome_id' => ['type' => PARAM_INT],
                 'outcome_shortname' => ['type' => PARAM_TEXT, 'helpbutton' => ['outcomeshortname', 'syllabus']],
                 'outcome_description' => ['type' => PARAM_TEXT, 'helpbutton' => ['outcomedescription', 'syllabus']],
                 'outcome_bloomlevel' => ['type' => PARAM_ALPHA, 'helpbutton' => ['outcomebloomlevel', 'syllabus']],
@@ -294,37 +306,69 @@ class section_form extends \moodleform {
      * @param array $customdata Custom data.
      */
     private function add_assessment_fields(\MoodleQuickForm $mform, array $customdata): void {
-        $mform->addElement('header', 'assessmentheader', get_string('addassessment', 'syllabus'));
+        $mform->addElement('header', 'assessmentheader', get_string('section_assessments', 'syllabus'));
 
         $existingcount = $customdata['assessment_count'] ?? 1;
         $repeatcount = max($existingcount, 1);
 
+        $outcomeoptions = $customdata['outcome_options'] ?? [];
+        if (empty($outcomeoptions)) {
+            $mform->addElement('static', 'assessmentoutcomesnone', '', get_string('assessmentoutcomes_none', 'syllabus'));
+        }
+
+        $elements = [
+            $mform->createElement('html', '<hr class="mt-2 mb-2">'),
+            $mform->createElement('hidden', 'assessment_id', 0),
+            $mform->createElement(
+                'text',
+                'assessment_shortname',
+                get_string('assessmentshortname', 'syllabus'),
+                ['size' => '30']
+            ),
+            $mform->createElement(
+                'select',
+                'assessment_type',
+                get_string('assessmenttype', 'syllabus'),
+                \mod_syllabus\local\assessment_types::options()
+            ),
+            $mform->createElement(
+                'editor',
+                'assessment_description',
+                get_string('assessmentdescription', 'syllabus'),
+                ['rows' => 6],
+                [
+                    'context' => $customdata['context'] ?? null,
+                    'maxfiles' => 0,
+                    'noclean' => false,
+                    'autosave' => false,
+                ]
+            ),
+            $mform->createElement(
+                'text',
+                'assessment_weight',
+                get_string('assessmentweight', 'syllabus'),
+                ['size' => '5']
+            ),
+        ];
+        if (!empty($outcomeoptions)) {
+            $elements[] = $mform->createElement(
+                'autocomplete',
+                'assessment_outcomes',
+                get_string('assessmentoutcomes', 'syllabus'),
+                $outcomeoptions,
+                ['multiple' => true, 'noselectionstring' => get_string('assessmentoutcomes_noselection', 'syllabus')]
+            );
+        }
+
         $this->repeat_elements(
-            [
-                $mform->createElement('html', '<hr class="mt-2 mb-2">'),
-                $mform->createElement(
-                    'text',
-                    'assessment_shortname',
-                    get_string('assessmentshortname', 'syllabus'),
-                    ['size' => '10']
-                ),
-                $mform->createElement(
-                    'textarea',
-                    'assessment_description',
-                    get_string('assessmentdescription', 'syllabus'),
-                    ['rows' => 2, 'cols' => 64]
-                ),
-                $mform->createElement(
-                    'text',
-                    'assessment_weight',
-                    get_string('assessmentweight', 'syllabus'),
-                    ['size' => '5']
-                ),
-            ],
+            $elements,
             $repeatcount,
             [
+                'assessment_id' => ['type' => PARAM_INT],
+                'assessment_outcomes' => ['type' => PARAM_INT, 'helpbutton' => ['assessmentoutcomes', 'syllabus']],
                 'assessment_shortname' => ['type' => PARAM_TEXT, 'helpbutton' => ['assessmentshortname', 'syllabus']],
-                'assessment_description' => ['type' => PARAM_TEXT, 'helpbutton' => ['assessmentdescription', 'syllabus']],
+                'assessment_type' => ['type' => PARAM_ALPHA, 'helpbutton' => ['assessmenttype', 'syllabus']],
+                'assessment_description' => ['type' => PARAM_RAW, 'helpbutton' => ['assessmentdescription', 'syllabus']],
                 'assessment_weight' => ['type' => PARAM_INT, 'helpbutton' => ['assessmentweight', 'syllabus']],
             ],
             'assessment_repeats',

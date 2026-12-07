@@ -51,6 +51,8 @@ class mod_syllabus_generator extends testing_module_generator {
             'showclosedates' => 0,
             'showopendates' => 0,
             'showtimeline' => 0,
+            'groupaware' => 1,
+            'showpending' => 1,
         ];
 
         foreach ($defaults as $key => $value) {

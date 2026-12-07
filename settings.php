@@ -55,6 +55,20 @@ if ($ADMIN->fulltree) {
         $taboptions
     ));
 
+    // Course schedule: defaults for new syllabi.
+    $settings->add(new admin_setting_configcheckbox(
+        'mod_syllabus/defaultgroupaware',
+        get_string('schedule_defaultgroupaware', 'syllabus'),
+        get_string('schedule_defaultgroupaware_desc', 'syllabus'),
+        1
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'mod_syllabus/defaultshowpending',
+        get_string('schedule_defaultshowpending', 'syllabus'),
+        get_string('schedule_defaultshowpending_desc', 'syllabus'),
+        1
+    ));
+
     // Messaging provider — only show satsmail option if the plugin is installed.
     if (\core_component::get_component_directory('local_satsmail') !== null) {
         $settings->add(new admin_setting_configcheckbox(

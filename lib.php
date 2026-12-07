@@ -64,6 +64,17 @@ function syllabus_add_instance(stdClass $data, mod_syllabus_mod_form $mform = nu
     $data->timecreated = time();
     $data->timemodified = $data->timecreated;
 
+    // Schedule filter settings start from the site defaults; they are edited on the schedule
+    // section. The feed secret is never shown to anyone.
+    if (!isset($data->groupaware)) {
+        $data->groupaware = \mod_syllabus\local\schedule_renderer::default_groupaware();
+    }
+    if (!isset($data->showpending)) {
+        $data->showpending = \mod_syllabus\local\schedule_renderer::default_showpending();
+    }
+    $data->feedsecret = \mod_syllabus\local\schedule_feed::generate_secret();
+    $data->feedtokenversion = 1;
+
     $data->id = $DB->insert_record('syllabus', $data);
 
     // Create default sections.

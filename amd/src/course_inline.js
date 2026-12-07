@@ -27,6 +27,7 @@
 import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 import {getString} from 'core/str';
+import {init as initEditLink} from 'mod_syllabus/edit_link';
 
 /**
  * Initialise the inline syllabus display on the course page.
@@ -35,6 +36,7 @@ import {getString} from 'core/str';
  * @param {number} syllabusId The syllabus instance ID.
  */
 export const init = async(cmId, syllabusId) => {
+    initEditLink();
     const cmElement = document.getElementById(`module-${cmId}`);
     if (!cmElement) {
         return;
@@ -106,7 +108,7 @@ const buildInlineContent = (data, cmId, syllabusId) => {
     html += `title="Export as PDF">`;
     html += '<i class="fa fa-file-pdf-o"></i></button>';
     if (data.canedit) {
-        html += `<a href="${data.editurl}" class="btn btn-outline-primary btn-sm">`;
+        html += `<a href="${data.editurl}" class="btn btn-outline-primary btn-sm" data-action="mod-syllabus-edit-section">`;
         html += '<i class="fa fa-pencil"></i></a>';
     }
     html += '</div></div>';
