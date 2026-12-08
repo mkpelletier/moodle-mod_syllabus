@@ -44,7 +44,9 @@ A Moodle activity module for designing, storing, and displaying course syllabi w
 
 ## Licence
 
-This plugin is licensed under the [GNU GPL v3 or later](http://www.gnu.org/copyleft/gpl.html).
+This plugin is licensed under the [GNU GPL v3 or later](https://www.gnu.org/licenses/gpl-3.0.html).
+The full licence text is in [LICENSE](LICENSE). Every source file carries the standard
+Moodle GPL header. The plugin bundles no third-party libraries.
 
 ## Copyright
 

@@ -70,6 +70,7 @@ Releases before 0.8.3 predate this changelog.
   generates a feed secret for each. The secret is never backed up; a restored syllabus
   gets a new one.
 - New fields on `syllabus_assessment_items`: `descriptionformat`, `assessmenttype`.
+- The full GNU GPL v3 text now ships with the plugin, in `LICENSE`.
 - The schedule's CSS classes are renamed from `courseschedule-*` to
   `syllabus-schedule-*`, so the two plugins no longer style each other.
 
