@@ -42,6 +42,11 @@ Releases before 0.8.3 predate this changelog.
 - The help for an assessment's Type no longer says it cannot be linked to an activity, and
   points to Linked activity.
 
+### Fixed
+
+- Installing the plugin no longer prints a database warning about the assessment type
+  column, which had an empty default. The column itself is unchanged.
+
 ## [1.0.0] - 2026-12-07
 
 ### Changed

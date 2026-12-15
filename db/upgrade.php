@@ -370,7 +370,7 @@ function xmldb_syllabus_upgrade(int $oldversion): bool {
     if ($oldversion < 2026120702) {
         // Each assessment can say what kind it is: quiz, forum, assignment and so on.
         $table = new xmldb_table('syllabus_assessment_items');
-        $field = new xmldb_field('assessmenttype', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, '', 'descriptionformat');
+        $field = new xmldb_field('assessmenttype', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, null, 'descriptionformat');
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
         }

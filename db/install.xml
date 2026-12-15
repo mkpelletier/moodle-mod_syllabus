@@ -192,7 +192,7 @@
         <FIELD NAME="shortname" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Short label or name for the assessment."/>
         <FIELD NAME="description" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Full assessment description."/>
         <FIELD NAME="descriptionformat" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Text format of the description."/>
-        <FIELD NAME="assessmenttype" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Kind of assessment, a key of mod_syllabus\local\assessment_types; empty when not specified."/>
+        <FIELD NAME="assessmenttype" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false" COMMENT="Kind of assessment, a key of mod_syllabus\local\assessment_types; empty when not specified."/>
         <FIELD NAME="weight" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Percentage weight of the assessment."/>
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="The course activity this assessment is done in; null when not linked."/>
         <FIELD NAME="markernotes" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Notes for markers, shown only to staff."/>
