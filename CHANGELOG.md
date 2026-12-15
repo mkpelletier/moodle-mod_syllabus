@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases before 0.8.3 predate this changelog.
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- **Link an assessment to its course activity.** Each assessment on the Assessments section's
+  edit form has a "Linked activity" menu listing the course's activities, set to None by default.
+  Students see a "Go to …" link to the activity under the assessment, if they can open it. When
+  the type is not specified, it is taken from the linked activity. An activity can be linked to
+  only one assessment in a section.
+  - A course backup and restore, or a course copy, moves each link to the restored activity.
+  - A syllabus duplicated within its course keeps its links.
+  - A syllabus restored without its activities loses them, and its assessments keep their
+    labels and types as before.
+- **Notes for markers.** Each assessment can carry notes for the people who mark it, such as
+  what sets a distinction apart or how strictly to apply the word limit.
+  - Only people with the new capability *View notes for markers*
+    (`mod/syllabus:viewmarkernotes`, given to teachers, editing teachers and managers) see
+    them. They appear in a fold below the description, marked "staff only".
+  - The notes are never printed and are left out of the PDF export.
+  - Editors without the capability do not see the field, and saving the section leaves the
+    notes as they were.
+- **An API for other plugins**, `\mod_syllabus\api::assessment_for_activity($cmid)`. It
+  returns what the syllabus says about the assessment done in an activity: its label, type,
+  weight, description, notes for markers, the outcomes it assesses and the text of its section.
+  - A linked assessment is used first. Otherwise the API uses the one assessment, if exactly
+    one, whose label matches the activity's name.
+  - Hidden syllabi and hidden sections are ignored.
+  - Teach Assist uses it to read the course designers' instructions when it helps mark the
+    activity.
+
+### Changed
+
+- The help for an assessment's Type no longer says it cannot be linked to an activity, and
+  points to Linked activity.
+
 ## [1.0.0] - 2026-12-07
 
 ### Changed

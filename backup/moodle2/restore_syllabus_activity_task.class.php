@@ -96,4 +96,19 @@ class restore_syllabus_activity_task extends restore_activity_task {
 
         return $rules;
     }
+
+    /**
+     * Once every activity is restored, point the assessments' activity links at the restored activities.
+     */
+    public function after_restore(): void {
+        $restoreid = $this->get_restoreid();
+        \mod_syllabus\local\activity_link::remap_after_restore(
+            (int) $this->get_activityid(),
+            (int) $this->get_courseid(),
+            function (int $oldcmid) use ($restoreid): int {
+                $mapping = restore_dbops::get_backup_ids_record($restoreid, 'course_module', $oldcmid);
+                return $mapping ? (int) $mapping->newitemid : 0;
+            }
+        );
+    }
 }

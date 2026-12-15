@@ -363,6 +363,36 @@ final class alignment_manager_test extends \advanced_testcase {
     }
 
     /**
+     * Students get a link to the linked activity and never the notes for markers; teachers see the notes.
+     */
+    public function test_render_assessments_html_activity_and_notes(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $assign = $this->getDataGenerator()->create_module('assign', ['course' => $course->id, 'name' => 'Essay, part 1']);
+        $syllabus = $this->getDataGenerator()->create_module('syllabus', ['course' => $course->id]);
+        $sectionid = self::section($syllabus->id, 'assessments');
+        alignment_manager::save_assessments_from_form($syllabus->id, $sectionid, [
+            ['shortname' => 'Essay', 'description' => '<p>Write.</p>', 'cmid' => $assign->cmid,
+                'markernotes' => '<p>Secret guidance</p>', 'markernotesformat' => FORMAT_HTML],
+        ]);
+        $context = \context_module::instance($syllabus->cmid);
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $teacher = $this->getDataGenerator()->create_and_enrol($course, 'teacher');
+
+        $this->setUser($student);
+        $html = alignment_manager::render_assessments_html($sectionid, $context);
+        $this->assertStringContainsString('mod/assign/view.php?id=' . $assign->cmid, $html);
+        $this->assertStringContainsString('Go to Essay, part 1', $html);
+        $this->assertStringNotContainsString('Secret guidance', $html);
+        $this->assertStringNotContainsString('mod-syllabus-assessment-notes', $html);
+
+        $this->setUser($teacher);
+        $html = alignment_manager::render_assessments_html($sectionid, $context);
+        $this->assertStringContainsString('Secret guidance', $html);
+        $this->assertStringContainsString('mod-syllabus-assessment-notes d-print-none', $html);
+    }
+
+    /**
      * A section with no items renders nothing.
      */
     public function test_render_assessments_html_empty(): void {

@@ -7,6 +7,7 @@ A Moodle activity module for designing, storing, and displaying course syllabi w
 - **Multiple display styles**: Standard page, modal overlay, inline in course, accordion, card tiles, and floating sidebar.
 - **Structured data sections**: Learning outcomes (with Bloom's taxonomy levels), assessments (with weightings), study materials, and bibliography entries.
 - **Outcome-Assessment alignment matrix**: Visual mapping of which assessments measure which learning outcomes.
+- **Assessments linked to activities**: Each assessment can name the course activity it is done in, and carry notes for markers that only staff see. Other plugins can read both through `\mod_syllabus\api`.
 - **Citation management**: Structured bibliography entries with automatic formatting in APA 7th, Harvard, Turabian, SBL, Chicago, and MLA 9th styles. DOI and ISBN lookup via CrossRef and Open Library APIs.
 - **Community of Inquiry (CoI) tagging**: Tag sections with teaching, social, and cognitive presence indicators.
 - **Section templates**: Pre-built content templates for common section types.

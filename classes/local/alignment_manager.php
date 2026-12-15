@@ -221,12 +221,19 @@ class alignment_manager {
      * id are added; existing items that were not submitted, or were emptied, are deleted with their alignments.
      * When an item carries 'outcomeids', its alignments are set to exactly those outcomes.
      *
+     * The activity link is only changed when an item carries 'cmid'; one that does not name an activity of the
+     * syllabus's course is dropped (see activity_link). When an item is linked and has no type, the type is taken
+     * from the activity. Notes for markers are only changed when an item carries 'markernotes', so a form that did
+     * not offer them leaves them alone.
+     *
      * @param int $syllabusid The syllabus ID.
      * @param int $sectionid The section ID.
      * @param array $items Array of item data arrays: id, shortname, assessmenttype, description, descriptionformat,
-     *     weight and, optionally, outcomeids.
+     *     weight and, optionally, cmid, outcomeids, markernotes and markernotesformat.
      */
     public static function save_assessments_from_form(int $syllabusid, int $sectionid, array $items): void {
+        global $DB;
+        $courseid = (int) $DB->get_field('syllabus', 'course', ['id' => $syllabusid], MUST_EXIST);
         $existing = self::get_section_assessments($sectionid);
         $kept = [];
         $sortorder = 0;
@@ -240,16 +247,30 @@ class alignment_manager {
             if ($shortname === '' && $description === '') {
                 continue;
             }
+            $haslink = array_key_exists('cmid', $item);
+            $cm = $haslink ? activity_link::get_cm((int) $item['cmid'], $courseid) : null;
+            $type = assessment_types::clean($item['assessmenttype'] ?? '');
+            if ($type === '' && $cm) {
+                $type = assessment_types::for_module($cm->modname);
+            }
             $record = (object) [
                 'syllabusid' => $syllabusid,
                 'sectionid' => $sectionid,
                 'shortname' => $shortname !== '' ? $shortname : 'A' . ($sortorder + 1),
                 'description' => $description,
                 'descriptionformat' => (int) ($item['descriptionformat'] ?? FORMAT_HTML),
-                'assessmenttype' => assessment_types::clean($item['assessmenttype'] ?? ''),
+                'assessmenttype' => $type,
                 'weight' => (int) ($item['weight'] ?? 0),
                 'sortorder' => $sortorder++,
             ];
+            if ($haslink) {
+                $record->cmid = $cm ? (int) $cm->id : null;
+            }
+            if (array_key_exists('markernotes', $item)) {
+                $notes = trim((string) $item['markernotes']);
+                $record->markernotes = self::is_blank_html($notes) ? '' : $notes;
+                $record->markernotesformat = (int) ($item['markernotesformat'] ?? FORMAT_HTML);
+            }
             $id = self::claim_existing_id($item, $existing, $kept);
             if ($id) {
                 $record->id = $id;
@@ -533,7 +554,8 @@ class alignment_manager {
      * Render a section's assessment items as a list of blocks, each with its type, weight and linked outcomes.
      *
      * Callers put it above the section's own text. People who can edit the syllabus also see a note when the
-     * weights do not add up to 100%.
+     * weights do not add up to 100%. A linked activity is offered as a link to those who can open it, and the notes
+     * for markers are shown only to people with mod/syllabus:viewmarkernotes, never printed.
      *
      * @param int $sectionid The section ID.
      * @param \context $context The module context, for formatting the descriptions and checking capabilities.
@@ -548,7 +570,9 @@ class alignment_manager {
         }
 
         $canedit = has_capability('mod/syllabus:edit', $context);
+        $cannotes = has_capability('mod/syllabus:viewmarkernotes', $context);
         $outcomes = self::get_assessment_outcomes(array_keys($items), $canedit);
+        $courseid = (int) $context->get_course_context()->instanceid;
 
         $total = 0;
         foreach ($items as $item) {
@@ -582,7 +606,13 @@ class alignment_manager {
                 ];
             }
 
-            // Plain-text values are escaped by the template; the icon and description are already HTML.
+            // The activity is linked only for those who can open it.
+            $activity = activity_link::get_cm(isset($item->cmid) ? (int) $item->cmid : null, $courseid);
+            $hasactivity = $activity && $activity->uservisible && $activity->url;
+            $notes = $cannotes ? trim((string) ($item->markernotes ?? '')) : '';
+            $hasnotes = $notes !== '' && !self::is_blank_html($notes);
+
+            // Plain-text values are escaped by the template; the icon, description and notes are already HTML.
             $itemsdata[] = [
                 'id' => (int) $item->id,
                 'name' => $item->shortname,
@@ -593,6 +623,16 @@ class alignment_manager {
                     $item->descriptionformat ?? FORMAT_HTML,
                     ['context' => $context]
                 ),
+                'hasactivity' => (bool) $hasactivity,
+                'activityurl' => $hasactivity ? $activity->url->out(false) : '',
+                'activitylinktext' => $hasactivity
+                    ? get_string('assessmentactivity_go', 'syllabus', $activity->get_formatted_name()) : '',
+                'hasmarkernotes' => $hasnotes,
+                'markernotes' => $hasnotes ? format_text(
+                    $notes,
+                    $item->markernotesformat ?? FORMAT_HTML,
+                    ['context' => $context]
+                ) : '',
                 'hasweight' => $weight > 0,
                 'weighttext' => get_string('assessmentweightvalue', 'syllabus', $weight),
                 'segments' => $segments,

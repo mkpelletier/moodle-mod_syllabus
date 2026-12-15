@@ -27,8 +27,9 @@ namespace mod_syllabus\local;
 /**
  * The kinds of assessment a syllabus can list.
  *
- * The type is a label the teacher picks; it is not linked to any course activity, so it survives copying the
- * syllabus into another course.
+ * The type is a label the teacher picks; it survives copying the syllabus into another course. An assessment may
+ * also be linked to a course activity (see activity_link); the type is then filled in from that activity when the
+ * teacher left it unset.
  */
 class assessment_types {
     /**
@@ -98,6 +99,17 @@ class assessment_types {
      */
     public static function icon_module(string $type): ?string {
         return self::TYPES[$type] ?? null;
+    }
+
+    /**
+     * The type that stands for an activity module.
+     *
+     * @param string $modname A module name such as 'assign'.
+     * @return string The type key; 'other' for a module no type stands for.
+     */
+    public static function for_module(string $modname): string {
+        $type = array_search($modname, self::TYPES, true);
+        return $type === false ? 'other' : $type;
     }
 
     /**

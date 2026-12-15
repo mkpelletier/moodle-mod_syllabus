@@ -1127,9 +1127,49 @@
     margin-bottom: 0;
 }
 
+.mod-syllabus-assessment-activity {
+    margin: 0.125rem 0 0;
+    font-size: 0.875rem;
+}
+
 .mod-syllabus-assessment-outcomes {
     margin: 0.75rem 0 0 3.125rem;
     font-size: 0.875rem;
+}
+
+/* Notes for markers: staff only, set apart by a rule on the left. */
+.mod-syllabus-assessment-notes {
+    margin: 0.75rem 0 0 3.125rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid #e0a800;
+    font-size: 0.875rem;
+}
+
+.mod-syllabus-assessment-notes summary {
+    display: list-item;
+    width: fit-content;
+    cursor: pointer;
+    color: #495057;
+}
+
+.mod-syllabus-assessment-notes summary:focus-visible {
+    outline: 2px solid #0f6cbf;
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+}
+
+.mod-syllabus-assessment-notes-who {
+    font-size: 0.8125rem;
+    color: #6c757d;
+}
+
+.mod-syllabus-assessment-notes-text {
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.mod-syllabus-assessment-notes-text > :last-child {
+    margin-bottom: 0;
 }
 
 .mod-syllabus-assessment-outcomes summary {
@@ -1196,6 +1236,10 @@
         padding-left: 0;
         margin-left: 0;
     }
+
+    .mod-syllabus-assessment-notes {
+        margin-left: 0;
+    }
 }
 
 .mod-syllabus-sidebar-panel .mod-syllabus-assessment-description,
@@ -1206,6 +1250,11 @@
     margin-left: 0;
 }
 
+.mod-syllabus-sidebar-panel .mod-syllabus-assessment-notes,
+.modal .mod-syllabus-assessment-notes {
+    margin-left: 0;
+}
+
 /* ========================================
    Dark mode: assessment items
    ======================================== */
@@ -1213,8 +1262,18 @@
 .mod-syllabus-dark .mod-syllabus-assessment-summary,
 .mod-syllabus-dark .mod-syllabus-assessment-type,
 .mod-syllabus-dark .mod-syllabus-assessment-noweight,
-.mod-syllabus-dark .mod-syllabus-assessment-outcomes summary {
+.mod-syllabus-dark .mod-syllabus-assessment-outcomes summary,
+.mod-syllabus-dark .mod-syllabus-assessment-notes summary,
+.mod-syllabus-dark .mod-syllabus-assessment-notes-who {
     color: #b8b8b8;
+}
+
+.mod-syllabus-dark .mod-syllabus-assessment-notes {
+    border-left-color: #b38600;
+}
+
+.mod-syllabus-dark .mod-syllabus-assessment-activity a {
+    color: #8bb9fe;
 }
 
 .mod-syllabus-dark .mod-syllabus-assessment-summary-total,
@@ -1256,7 +1315,8 @@
     color: #cfe4f7;
 }
 
-.mod-syllabus-dark .mod-syllabus-assessment-outcomes summary:focus-visible {
+.mod-syllabus-dark .mod-syllabus-assessment-outcomes summary:focus-visible,
+.mod-syllabus-dark .mod-syllabus-assessment-notes summary:focus-visible {
     outline-color: #6ea8fe;
 }
 

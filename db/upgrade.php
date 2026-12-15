@@ -378,5 +378,24 @@ function xmldb_syllabus_upgrade(int $oldversion): bool {
         upgrade_mod_savepoint(true, 2026120702, 'syllabus');
     }
 
+    if ($oldversion < 2026121500) {
+        // An assessment can name the course activity it is done in, and carry notes for markers.
+        $table = new xmldb_table('syllabus_assessment_items');
+        $fields = [
+            new xmldb_field('cmid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'weight'),
+            new xmldb_field('markernotes', XMLDB_TYPE_TEXT, null, null, null, null, null, 'cmid'),
+            new xmldb_field('markernotesformat', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1', 'markernotes'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        $key = new xmldb_key('cmid', XMLDB_KEY_FOREIGN, ['cmid'], 'course_modules', ['id']);
+        $dbman->add_key($table, $key);
+
+        upgrade_mod_savepoint(true, 2026121500, 'syllabus');
+    }
+
     return true;
 }

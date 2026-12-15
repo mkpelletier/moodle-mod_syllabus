@@ -86,7 +86,7 @@ class backup_syllabus_activity_structure_step extends backup_activity_structure_
         $assessmentitems = new backup_nested_element('assessment_items');
         $assessmentitem = new backup_nested_element('assessment_item', ['id'], [
             'sectionid', 'shortname', 'description', 'descriptionformat', 'assessmenttype', 'weight',
-            'sortorder', 'timecreated', 'timemodified',
+            'cmid', 'markernotes', 'markernotesformat', 'sortorder', 'timecreated', 'timemodified',
         ]);
 
         $alignments = new backup_nested_element('alignments');

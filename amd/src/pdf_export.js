@@ -73,9 +73,12 @@ const exportPdf = (syllabusId) => {
         const title = getTitle(section, container);
         const content = section.querySelector('.mod-syllabus-section-content');
         if (content) {
+            // Notes for markers are for staff on screen only: never print them.
+            const copy = content.cloneNode(true);
+            copy.querySelectorAll('.mod-syllabus-assessment-notes').forEach((notes) => notes.remove());
             printContent += `<div class="syllabus-print-section">`;
             printContent += `<h2>${title}</h2>`;
-            printContent += content.innerHTML;
+            printContent += copy.innerHTML;
             printContent += `</div>`;
         }
     });

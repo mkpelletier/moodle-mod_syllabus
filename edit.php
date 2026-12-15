@@ -126,6 +126,9 @@ $sectionform = new \mod_syllabus\form\section_form(null, [
     'assessment_count' => $assessmentcount,
     'outcome_options' => $sectiontype === 'assessments'
         ? \mod_syllabus\local\alignment_manager::outcome_options($syllabus->id) : [],
+    'activity_options' => $sectiontype === 'assessments'
+        ? \mod_syllabus\local\activity_link::options((int) $course->id) : [],
+    'canmarkernotes' => has_capability('mod/syllabus:viewmarkernotes', $context),
 ]);
 
 if ($sectionform->is_cancelled()) {
@@ -242,7 +245,13 @@ if ($sectionform->is_cancelled()) {
                 'description' => $data->assessment_description[$i]['text'] ?? '',
                 'descriptionformat' => $data->assessment_description[$i]['format'] ?? FORMAT_HTML,
                 'weight' => $data->assessment_weight[$i] ?? 0,
+                'cmid' => $data->assessment_cmid[$i] ?? 0,
             ];
+            // Only when the form offered the notes; otherwise they are left alone.
+            if (has_capability('mod/syllabus:viewmarkernotes', $context)) {
+                $assessment['markernotes'] = $data->assessment_markernotes[$i]['text'] ?? '';
+                $assessment['markernotesformat'] = $data->assessment_markernotes[$i]['format'] ?? FORMAT_HTML;
+            }
             // Only when the form offered the outcomes picker; otherwise existing links are left alone.
             if (!empty(\mod_syllabus\local\alignment_manager::outcome_options($syllabus->id))) {
                 $assessment['outcomeids'] = $data->assessment_outcomes[$i] ?? [];
@@ -347,6 +356,14 @@ if ($sectionid) {
                 'format' => $item->descriptionformat ?? FORMAT_HTML,
             ];
             $formdata['assessment_weight'][$i] = $item->weight ?? 0;
+            $formdata['assessment_cmid'][$i] = \mod_syllabus\local\activity_link::clean(
+                isset($item->cmid) ? (int) $item->cmid : null,
+                (int) $course->id
+            ) ?? 0;
+            $formdata['assessment_markernotes'][$i] = [
+                'text' => $item->markernotes ?? '',
+                'format' => $item->markernotesformat ?? FORMAT_HTML,
+            ];
         }
     } else if ($sectiontype === 'schedule') {
         // Load schedule settings from the syllabus record.

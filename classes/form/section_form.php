@@ -327,6 +327,12 @@ class section_form extends \moodleform {
             ),
             $mform->createElement(
                 'select',
+                'assessment_cmid',
+                get_string('assessmentactivity', 'syllabus'),
+                $customdata['activity_options'] ?? [0 => get_string('assessmentactivity_none', 'syllabus')]
+            ),
+            $mform->createElement(
+                'select',
                 'assessment_type',
                 get_string('assessmenttype', 'syllabus'),
                 \mod_syllabus\local\assessment_types::options()
@@ -343,13 +349,27 @@ class section_form extends \moodleform {
                     'autosave' => false,
                 ]
             ),
-            $mform->createElement(
-                'text',
-                'assessment_weight',
-                get_string('assessmentweight', 'syllabus'),
-                ['size' => '5']
-            ),
         ];
+        if (!empty($customdata['canmarkernotes'])) {
+            $elements[] = $mform->createElement(
+                'editor',
+                'assessment_markernotes',
+                get_string('assessmentmarkernotes', 'syllabus'),
+                ['rows' => 4],
+                [
+                    'context' => $customdata['context'] ?? null,
+                    'maxfiles' => 0,
+                    'noclean' => false,
+                    'autosave' => false,
+                ]
+            );
+        }
+        $elements[] = $mform->createElement(
+            'text',
+            'assessment_weight',
+            get_string('assessmentweight', 'syllabus'),
+            ['size' => '5']
+        );
         if (!empty($outcomeoptions)) {
             $elements[] = $mform->createElement(
                 'autocomplete',
@@ -369,6 +389,8 @@ class section_form extends \moodleform {
                 'assessment_shortname' => ['type' => PARAM_TEXT, 'helpbutton' => ['assessmentshortname', 'syllabus']],
                 'assessment_type' => ['type' => PARAM_ALPHA, 'helpbutton' => ['assessmenttype', 'syllabus']],
                 'assessment_description' => ['type' => PARAM_RAW, 'helpbutton' => ['assessmentdescription', 'syllabus']],
+                'assessment_cmid' => ['type' => PARAM_INT, 'helpbutton' => ['assessmentactivity', 'syllabus']],
+                'assessment_markernotes' => ['type' => PARAM_RAW, 'helpbutton' => ['assessmentmarkernotes', 'syllabus']],
                 'assessment_weight' => ['type' => PARAM_INT, 'helpbutton' => ['assessmentweight', 'syllabus']],
             ],
             'assessment_repeats',
@@ -391,6 +413,19 @@ class section_form extends \moodleform {
 
         if (empty(trim($data['title']))) {
             $errors['title'] = get_string('required');
+        }
+
+        // An activity is done for one assessment only.
+        $seen = [];
+        foreach ((array) ($data['assessment_cmid'] ?? []) as $i => $cmid) {
+            $cmid = (int) $cmid;
+            if (!$cmid) {
+                continue;
+            }
+            if (isset($seen[$cmid])) {
+                $errors["assessment_cmid[$i]"] = get_string('assessmentactivity_twice', 'syllabus');
+            }
+            $seen[$cmid] = true;
         }
 
         return $errors;

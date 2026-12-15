@@ -41,7 +41,9 @@
         * name - The item's short name (plain text).
         * typename - The type's display name, or an empty string.
         * typeicon - HTML of the type icon (decorative).
+        * hasactivity, activityurl, activitylinktext - A link to the linked course activity, when the viewer can open it.
         * description - The formatted description HTML.
+        * hasmarkernotes, markernotes - The formatted notes for markers, given only to staff who may see them.
         * hasweight - Whether the item has a weight.
         * weighttext - The weight, as text such as "30%".
         * segments - The donut's slices, one per weighted item, each with dasharray, dashoffset (SVG stroke values
@@ -62,7 +64,12 @@
                 "name": "Essay",
                 "typename": "Assignment",
                 "typeicon": "",
+                "hasactivity": true,
+                "activityurl": "https://example.com/mod/assign/view.php?id=5",
+                "activitylinktext": "Go to Essay: the lament psalms",
                 "description": "<p>Write a 2,500-word essay.</p>",
+                "hasmarkernotes": true,
+                "markernotes": "<p>Reward a clear thesis over coverage.</p>",
                 "hasweight": true,
                 "weighttext": "60%",
                 "segments": [
@@ -79,7 +86,12 @@
                 "name": "Participation",
                 "typename": "",
                 "typeicon": "",
+                "hasactivity": false,
+                "activityurl": "",
+                "activitylinktext": "",
                 "description": "<p>Take part in the forums.</p>",
+                "hasmarkernotes": false,
+                "markernotes": "",
                 "hasweight": false,
                 "weighttext": "0%",
                 "segments": [
@@ -116,6 +128,9 @@
                     {{#typename}}
                     <p class="mod-syllabus-assessment-type">{{typename}}</p>
                     {{/typename}}
+                    {{#hasactivity}}
+                    <p class="mod-syllabus-assessment-activity"><a href="{{activityurl}}">{{activitylinktext}}</a></p>
+                    {{/hasactivity}}
                 </div>
                 {{#hasweights}}
                 <div class="mod-syllabus-assessment-weight">
@@ -135,6 +150,12 @@
                 {{/hasweights}}
             </div>
             <div class="mod-syllabus-assessment-description">{{{description}}}</div>
+            {{#hasmarkernotes}}
+            <details class="mod-syllabus-assessment-notes d-print-none">
+                <summary>{{#str}}assessmentmarkernotes, mod_syllabus{{/str}} <span class="mod-syllabus-assessment-notes-who">{{#str}}assessmentmarkernotes_who, mod_syllabus{{/str}}</span></summary>
+                <div class="mod-syllabus-assessment-notes-text">{{{markernotes}}}</div>
+            </details>
+            {{/hasmarkernotes}}
             {{#hasoutcomes}}
             <details class="mod-syllabus-assessment-outcomes">
                 <summary>

@@ -251,6 +251,11 @@ class restore_syllabus_activity_structure_step extends restore_activity_structur
         }
         // Older backups have no type; an unknown one (from a newer version) is dropped.
         $data->assessmenttype = \mod_syllabus\local\assessment_types::clean($data->assessmenttype ?? '');
+        // The activity link still names the backed-up activity: the restore task remaps it once every activity is
+        // restored. Older backups have neither a link nor notes for markers.
+        $data->cmid = empty($data->cmid) ? null : (int) $data->cmid;
+        $data->markernotes = $data->markernotes ?? '';
+        $data->markernotesformat = $data->markernotesformat ?? FORMAT_HTML;
 
         $newitemid = $DB->insert_record('syllabus_assessment_items', $data);
         $this->set_mapping('syllabus_assessment_item', $oldid, $newitemid);
