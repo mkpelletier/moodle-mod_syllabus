@@ -32,9 +32,7 @@
  */
 
 // Calendar applications poll this without a session; do not start one for them.
-if (!empty($_GET['authtoken'])) {
-    define('NO_MOODLE_COOKIES', true);
-}
+define('NO_MOODLE_COOKIES', !empty($_GET['authtoken']));
 
 require_once(__DIR__ . '/../../config.php');
 
